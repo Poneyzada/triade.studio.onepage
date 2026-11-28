@@ -212,10 +212,98 @@ const StatItem = ({ value, label }: { value: string; label: string }) => (
   </div>
 );
 
+const PORTFOLIO_FILTERS = [
+  { id: "all", label: "Todos (8)" },
+  { id: "lp", label: "Landing Pages" },
+  { id: "high-ticket", label: "High-Ticket & Lançamentos" },
+  { id: "saas", label: "SaaS & Sistemas" },
+] as const;
+
+function PortfolioCard({
+  item,
+  onSelect,
+  className = "",
+}: {
+  item: PortfolioItem;
+  onSelect: (item: PortfolioItem) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      onClick={() => onSelect(item)}
+      className={`group relative bg-[#0A0A0A] rounded-3xl border border-white/10 overflow-hidden hover:border-[#D4AF37]/40 transition-colors duration-200 cursor-pointer flex-col ${className}`}
+    >
+      {/* Browser Mockup Frame */}
+      <div className="bg-[#121212] border-b border-white/10 px-4 py-2.5 flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <div className="w-2 h-2 rounded-full bg-red-500/60" />
+          <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
+          <div className="w-2 h-2 rounded-full bg-green-500/60" />
+        </div>
+        <span className="text-[9px] font-mono text-white/35 truncate max-w-[180px]">
+          triadestudio.com/{item.id}
+        </span>
+        <ExternalLink className="w-3 h-3 text-white/30 group-hover:text-[#D4AF37] transition-colors" />
+      </div>
+
+      {/* Viewport Window with Auto-Scrolling Real Screenshot */}
+      <div className="h-[220px] bg-[#050505] relative overflow-hidden">
+        <img
+          src={item.image}
+          alt={item.name}
+          loading="lazy"
+          className="w-full h-auto block object-top lp-scroll-preview"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/60 to-transparent pointer-events-none" />
+        <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md border border-white/15 group-hover:border-[#D4AF37]/40 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-white/80 group-hover:text-[#D4AF37] transition-colors">
+          <Eye className="w-3 h-3" /> Inspecionar LP
+        </div>
+      </div>
+
+      {/* Project Meta */}
+      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[9px] uppercase tracking-widest text-[#D4AF37] font-black">
+              {item.type}
+            </span>
+            <span className="text-[9px] text-white/40 font-semibold">{item.niche}</span>
+          </div>
+          <h3 className="text-lg font-black text-white uppercase tracking-tight group-hover:text-[#D4AF37] transition-colors">
+            {item.name}
+          </h3>
+          <p className="text-xs text-white/50 mt-2 leading-relaxed line-clamp-2">
+            {item.description}
+          </p>
+        </div>
+
+        <div className="pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white/90">
+            <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]/20" />
+            <span>{item.results}</span>
+          </div>
+          <div className="flex gap-1.5">
+            {item.metrics.slice(0, 2).map((m) => (
+              <span
+                key={m}
+                className="text-[8px] uppercase tracking-wider font-bold bg-white/5 border border-white/10 text-white/50 px-2 py-0.5 rounded-md"
+              >
+                {m}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [isIcpModalOpen, setIsIcpModalOpen] = useState(false);
+  const [isPortfolioModalOpen, setIsPortfolioModalOpen] = useState(false);
   const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
   const [portfolioFilter, setPortfolioFilter] = useState<"all" | "lp" | "high-ticket" | "saas">("all");
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const [icpForm, setIcpForm] = useState({ empresa: "", faturamento: "", verba: "" });
   const [icpError, setIcpError] = useState("");
 
@@ -269,10 +357,98 @@ export default function App() {
         />
       </div>
 
+      {/* Portfolio Archive Modal (Triggered by Hero "Explorar Portfólio") */}
+      <AnimatePresence>
+        {isPortfolioModalOpen && (
+          <div className="fixed inset-0 z-[205] flex items-center justify-center p-3 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsPortfolioModalOpen(false)}
+              className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              className="relative w-full max-w-6xl bg-[#0A0A0A] border border-white/15 rounded-3xl p-5 sm:p-8 shadow-[0_0_90px_rgba(0,0,0,0.95)] z-10 max-h-[90vh] overflow-y-auto hide-scrollbar"
+            >
+              <button
+                onClick={() => setIsPortfolioModalOpen(false)}
+                className="sticky top-0 float-right text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-full border border-white/10 cursor-pointer z-20"
+                aria-label="Fechar portfólio"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
+              <div className="text-center space-y-3 mb-7">
+                <span className="inline-flex items-center gap-2 text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
+                  Tríade Archive // Projetos Reais
+                </span>
+                <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white">
+                  Nossas <span className="text-[#D4AF37]">Entregas</span>
+                </h3>
+                <p className="text-white/45 text-xs max-w-xl mx-auto">
+                  Clique em qualquer projeto para abrir a página completa em tela cheia.
+                </p>
+
+                <div className="flex flex-wrap justify-center gap-2 pt-2">
+                  {PORTFOLIO_FILTERS.map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setPortfolioFilter(tab.id);
+                        setShowAllMobile(false);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+                        portfolioFilter === tab.id
+                          ? "bg-[#D4AF37] text-black border-[#D4AF37]"
+                          : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredPortfolio.map((item, idx) => (
+                  <PortfolioCard
+                    key={item.id}
+                    item={item}
+                    onSelect={(proj) => setSelectedPortfolio(proj)}
+                    className={idx >= 3 && !showAllMobile ? "hidden md:flex" : "flex"}
+                  />
+                ))}
+              </div>
+
+              {filteredPortfolio.length > 3 && (
+                <div className="mt-6 text-center md:hidden">
+                  <button
+                    onClick={() => setShowAllMobile((prev) => !prev)}
+                    className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#D4AF37]/30 text-[#D4AF37] px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-[0.97] cursor-pointer"
+                  >
+                    {showAllMobile
+                      ? "Minimizar Projetos"
+                      : `Ver Todos os Projetos (+${filteredPortfolio.length - 3})`}
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Lightbox Modal for Full LP Inspection */}
       <AnimatePresence>
         {selectedPortfolio && (
-          <div className="fixed inset-0 z-[210] flex items-center justify-center p-4 md:p-6">
+          <div className="fixed inset-0 z-[230] flex items-center justify-center p-4 md:p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -573,9 +749,10 @@ export default function App() {
         {/* Desktop Floating Cards — Positioned cleanly on outer rails (xl+) with zero title overlap */}
         {/* Left Rail */}
         <div className="w-full max-w-md xl:max-w-none mt-10 xl:mt-0 grid grid-cols-1 sm:grid-cols-2 xl:block gap-4 relative z-20">
-          {/* Top Left Card: Portfolio Shortcut */}
-          <motion.a
-            href="#portfolio"
+          {/* Top Left Card: Portfolio Popup Trigger */}
+          <motion.button
+            type="button"
+            onClick={() => setIsPortfolioModalOpen(true)}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
@@ -591,7 +768,7 @@ export default function App() {
               <Layers className="w-4 h-4 text-[#D4AF37] shrink-0" />
               <span className="text-xs font-semibold text-white/80">8+ LPs & SaaS ao Vivo</span>
             </div>
-          </motion.a>
+          </motion.button>
 
           {/* Bottom Left Card: Aquisição */}
           <motion.div
@@ -1026,15 +1203,13 @@ export default function App() {
 
           {/* Filter Tabs */}
           <div className="flex flex-wrap gap-2">
-            {[
-              { id: "all", label: "Todos (8)" },
-              { id: "lp", label: "Landing Pages" },
-              { id: "high-ticket", label: "High-Ticket & Lançamentos" },
-              { id: "saas", label: "SaaS & Sistemas" },
-            ].map((tab) => (
+            {PORTFOLIO_FILTERS.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setPortfolioFilter(tab.id as any)}
+                onClick={() => {
+                  setPortfolioFilter(tab.id);
+                  setShowAllMobile(false);
+                }}
                 className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all duration-150 active:scale-[0.97] cursor-pointer ${
                   portfolioFilter === tab.id
                     ? "bg-[#D4AF37] text-black border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
@@ -1049,80 +1224,29 @@ export default function App() {
 
         {/* Portfolio Grid with Auto-Scroll on Hover inside macOS Frame */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredPortfolio.map((item) => (
-            <div
+          {filteredPortfolio.map((item, idx) => (
+            <PortfolioCard
               key={item.id}
-              onClick={() => setSelectedPortfolio(item)}
-              className="group relative bg-[#0A0A0A] rounded-3xl border border-white/10 overflow-hidden hover:border-[#D4AF37]/40 transition-colors duration-200 cursor-pointer flex flex-col"
-            >
-              {/* Browser Mockup Frame */}
-              <div className="bg-[#121212] border-b border-white/10 px-4 py-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 rounded-full bg-red-500/60" />
-                  <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
-                  <div className="w-2 h-2 rounded-full bg-green-500/60" />
-                </div>
-                <span className="text-[9px] font-mono text-white/35 truncate max-w-[180px]">
-                  triadestudio.com/{item.id}
-                </span>
-                <ExternalLink className="w-3 h-3 text-white/30 group-hover:text-[#D4AF37] transition-colors" />
-              </div>
-
-              {/* Viewport Window with Auto-Scrolling Real Screenshot */}
-              <div className="h-[230px] bg-[#050505] relative overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  loading="lazy"
-                  className="w-full h-auto block object-top lp-scroll-preview"
-                />
-                {/* Bottom subtle fade + Hover badge */}
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/60 to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md border border-white/15 group-hover:border-[#D4AF37]/40 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-white/80 group-hover:text-[#D4AF37] transition-colors">
-                  <Eye className="w-3 h-3" /> Inspecionar LP
-                </div>
-              </div>
-
-              {/* Project Meta */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[9px] uppercase tracking-widest text-[#D4AF37] font-black">
-                      {item.type}
-                    </span>
-                    <span className="text-[9px] text-white/40 font-semibold">{item.niche}</span>
-                  </div>
-                  <h3 className="text-lg font-black text-white uppercase tracking-tight group-hover:text-[#D4AF37] transition-colors">
-                    {item.name}
-                  </h3>
-                  <p className="text-xs text-white/50 mt-2 leading-relaxed line-clamp-2">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-white/5 flex items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white/90">
-                    <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]/20" />
-                    <span>{item.results}</span>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {item.metrics.slice(0, 2).map((m) => (
-                      <span
-                        key={m}
-                        className="text-[8px] uppercase tracking-wider font-bold bg-white/5 border border-white/10 text-white/50 px-2 py-0.5 rounded-md"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+              item={item}
+              onSelect={(proj) => setSelectedPortfolio(proj)}
+              className={idx >= 3 && !showAllMobile ? "hidden md:flex" : "flex"}
+            />
           ))}
         </div>
 
-        {/* Condição Exclusiva logo abaixo dos prints/depoimentos */}
-        <PromoOfferBanner onPromoClick={() => setIsIcpModalOpen(true)} />
+        {/* Mobile Expand/Collapse Toggle */}
+        {filteredPortfolio.length > 3 && (
+          <div className="mt-8 text-center md:hidden">
+            <button
+              onClick={() => setShowAllMobile((prev) => !prev)}
+              className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#D4AF37]/30 text-[#D4AF37] px-6 py-3.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-[0.97] cursor-pointer"
+            >
+              {showAllMobile
+                ? "Minimizar Portfólio"
+                : `Ver Todos os Projetos (+${filteredPortfolio.length - 3})`}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* =====================================================================
