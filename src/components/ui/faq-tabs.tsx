@@ -1,98 +1,85 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Plus } from "lucide-react";
+import { cn } from "../../lib/utils";
 
-// Main reusable FAQ component
-export const FAQ = ({ 
+export const FAQ = ({
   title = "FAQs",
   subtitle = "Frequently Asked Questions",
   categories,
   faqData,
   className,
-  ...props 
+  ...props
 }: any) => {
   const categoryKeys = Object.keys(categories);
   const [selectedCategory, setSelectedCategory] = useState(categoryKeys[0]);
 
   return (
-    <section 
+    <section
       className={cn(
-        "relative overflow-hidden bg-background px-4 py-12 text-foreground",
+        "relative overflow-hidden bg-transparent px-4 py-12 text-foreground",
         className
       )}
       {...props}
     >
       <FAQHeader title={title} subtitle={subtitle} />
-      <FAQTabs 
+      <FAQTabs
         categories={categories}
-        selected={selectedCategory} 
-        setSelected={setSelectedCategory} 
+        selected={selectedCategory}
+        setSelected={setSelectedCategory}
       />
-      <FAQList 
-        faqData={faqData}
-        selected={selectedCategory} 
-      />
+      <FAQList faqData={faqData} selected={selectedCategory} />
     </section>
   );
 };
 
 const FAQHeader = ({ title, subtitle }: any) => (
   <div className="relative z-10 flex flex-col items-center justify-center text-center">
-    <span className="mb-8 bg-gradient-to-r from-[#D4AF37] to-[#D4AF37]/60 bg-clip-text font-black text-transparent uppercase tracking-widest text-[10px]">
+    <span className="mb-3 inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full font-black text-[#D4AF37] uppercase tracking-widest text-[10px]">
       {subtitle}
     </span>
-    <h2 className="mb-8 text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">{title}</h2>
-    <span className="absolute -top-[350px] left-[50%] z-0 h-[500px] w-[600px] -translate-x-[50%] rounded-full bg-gradient-to-r from-[#D4AF37]/10 to-[#D4AF37]/5 blur-3xl" />
+    <h2 className="mb-8 text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+      Perguntas <span className="text-[#D4AF37]">{title}</span>
+    </h2>
+    <span className="pointer-events-none absolute -top-[320px] left-1/2 z-0 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#D4AF37]/10 to-[#D4AF37]/5 blur-3xl" />
   </div>
 );
 
 const FAQTabs = ({ categories, selected, setSelected }: any) => (
-  <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">
+  <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5">
     {Object.entries(categories).map(([key, label]: any) => (
       <button
         key={key}
         onClick={() => setSelected(key)}
         className={cn(
-          "relative overflow-hidden whitespace-nowrap rounded-md border px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors duration-500",
+          "relative overflow-hidden whitespace-nowrap rounded-full border px-4 py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all duration-150 active:scale-[0.97] cursor-pointer",
           selected === key
-            ? "border-[#D4AF37]/50 text-black"
-            : "border-white/10 bg-transparent text-white/40 hover:text-white"
+            ? "border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+            : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:border-white/20"
         )}
       >
         <span className="relative z-10">{label}</span>
-        <AnimatePresence>
-          {selected === key && (
-            <motion.span
-              initial={{ y: "100%" }}
-              animate={{ y: "0%" }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.5, ease: "backIn" }}
-              className="absolute inset-0 z-0 bg-gradient-to-r from-[#D4AF37] to-[#996515]"
-            />
-          )}
-        </AnimatePresence>
       </button>
     ))}
   </div>
 );
 
 const FAQList = ({ faqData, selected }: any) => (
-  <div className="mx-auto mt-12 max-w-3xl">
+  <div className="mx-auto mt-10 max-w-3xl">
     <AnimatePresence mode="wait">
       {Object.entries(faqData).map(([category, questions]: any) => {
         if (selected === category) {
           return (
             <motion.div
               key={category}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              transition={{ duration: 0.5, ease: "backIn" }}
-              className="space-y-4"
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              className="space-y-3.5"
             >
               {questions.map((faq: any, index: number) => (
-                <FAQItem key={index} {...faq} />
+                <FAQItem key={index} defaultOpen={index === 0} {...faq} />
               ))}
             </motion.div>
           );
@@ -103,24 +90,26 @@ const FAQList = ({ faqData, selected }: any) => (
   </div>
 );
 
-const FAQItem = ({ question, answer }: any) => {
-  const [isOpen, setIsOpen] = useState(false);
+const FAQItem = ({ question, answer, defaultOpen = false }: any) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
     <motion.div
       animate={isOpen ? "open" : "closed"}
       className={cn(
-        "rounded-2xl border transition-colors overflow-hidden",
-        isOpen ? "bg-[#111] border-[#D4AF37]/30" : "bg-[#0A0A0A] border-white/10 hover:border-white/20"
+        "rounded-2xl border transition-colors duration-200 overflow-hidden",
+        isOpen
+          ? "bg-[#111] border-[#D4AF37]/30"
+          : "bg-[#0A0A0A] border-white/10 hover:border-white/20"
       )}
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between gap-4 p-5 md:p-6 text-left"
+        className="flex w-full items-center justify-between gap-4 p-5 md:p-6 text-left cursor-pointer"
       >
         <span
           className={cn(
-            "text-xs md:text-sm font-bold uppercase tracking-widest transition-colors",
+            "text-xs md:text-sm font-bold uppercase tracking-wider transition-colors duration-150",
             isOpen ? "text-[#D4AF37]" : "text-white"
           )}
         >
@@ -131,11 +120,12 @@ const FAQItem = ({ question, answer }: any) => {
             open: { rotate: "45deg" },
             closed: { rotate: "0deg" },
           }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          className="shrink-0"
         >
           <Plus
             className={cn(
-              "h-5 w-5 transition-colors",
+              "h-5 w-5 transition-colors duration-150",
               isOpen ? "text-[#D4AF37]" : "text-white/50"
             )}
           />
@@ -143,14 +133,14 @@ const FAQItem = ({ question, answer }: any) => {
       </button>
       <motion.div
         initial={false}
-        animate={{ 
-          height: isOpen ? "auto" : "0px", 
-          marginBottom: isOpen ? "24px" : "0px" 
+        animate={{
+          height: isOpen ? "auto" : "0px",
+          opacity: isOpen ? 1 : 0,
         }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
+        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
         className="overflow-hidden px-5 md:px-6"
       >
-        <p className="text-white/50 text-xs md:text-sm leading-relaxed">{answer}</p>
+        <p className="pb-6 text-white/60 text-xs md:text-sm leading-relaxed">{answer}</p>
       </motion.div>
     </motion.div>
   );

@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   ChevronRight,
@@ -8,36 +8,205 @@ import {
   Cpu,
   Crown,
   Database,
+  ExternalLink,
   Gem,
   Ghost,
   Hexagon,
   Layers,
+  MessageSquareCheck,
+  Search,
   Sparkles,
   Target,
+  TrendingUp,
   Triangle,
   Zap,
+  Bot,
+  BarChart3,
+  ShieldCheck,
+  Eye,
 } from "lucide-react";
-import CardFlip from "./components/ui/flip-card";
 import { FAQ } from "./components/ui/faq-tabs";
 import { GlowingButton } from "./components/ui/glowing-button";
-import { RatingModal } from "./components/ui/rating-modal";
-import { ReviewFilterGroup, ReviewFilterItem } from "./components/ui/review-filter-bars";
 import { TeamSectionBlock } from "./components/ui/team-section";
 
-// Tríade Studio Asset Links
 const TRIADE_LOGO = "./logo.png";
 
 const BRANDS = [
-  { name: "Acme Corp", icon: Hexagon },
-  { name: "Quantum", icon: Triangle },
-  { name: "Command+Z", icon: Command },
-  { name: "Phantom", icon: Ghost },
-  { name: "Ruby", icon: Gem },
-  { name: "Chipset", icon: Cpu },
+  { name: "Dra. Chayanne", icon: Hexagon },
+  { name: "Erguer Engenharia", icon: Triangle },
+  { name: "Henrique Leonel", icon: Command },
+  { name: "Protocolo Berg", icon: Ghost },
+  { name: "Certificado Pro", icon: Gem },
+  { name: "J. Tosta Auto", icon: Cpu },
+];
+
+interface PortfolioItem {
+  id: string;
+  category: "lp" | "saas" | "high-ticket";
+  type: string;
+  name: string;
+  niche: string;
+  results: string;
+  metrics: string[];
+  image: string;
+  description: string;
+}
+
+const PORTFOLIO_ITEMS: PortfolioItem[] = [
+  {
+    id: "chay-lp",
+    category: "lp",
+    type: "Landing Page Médica VIP",
+    name: "Dra. Chayanne Bordin",
+    niche: "Saúde Hormonal & Longevidade",
+    results: "+310% Agendamentos VIP",
+    metrics: ["Conversão: 34%", "Load: 0.9s", "Mobile-First"],
+    image: "/portfolio/chay-lp.jpg",
+    description:
+      "Posicionamento médico de alto ticket com estética editorial leve, triagem direta para consulta particular e copy focada em sintomas e transformação.",
+  },
+  {
+    id: "berg-bjj",
+    category: "high-ticket",
+    type: "Lançamento & Infoproduto",
+    name: "Gutemberg Pereira — Soberania",
+    niche: "World Champion BJJ · Global",
+    results: "Escala Internacional (PT/EN)",
+    metrics: ["Dark UI Cinema", "Bilingue", "Checkout Direto"],
+    image: "/portfolio/berg-bjj.jpg",
+    description:
+      "Landing page cinematográfica para campeão mundial de Jiu-Jitsu, desenhada para elevar a percepção de valor e converter alunos no Brasil e exterior.",
+  },
+  {
+    id: "henrique-adv",
+    category: "high-ticket",
+    type: "Landing Page Jurídica",
+    name: "Henrique Leonel Advocacia",
+    niche: "Direito Bancário & Liminares",
+    results: "95% Retenção de Tráfego Search",
+    metrics: ["Google Ads Ready", "Prova Social", "CTA WhatsApp"],
+    image: "/portfolio/henrique-adv.jpg",
+    description:
+      "Estrutura de altíssima urgência para captação de causas de bloqueio de conta e liminares médicas em todo o Brasil via Google Ads.",
+  },
+  {
+    id: "erguer-eng",
+    category: "high-ticket",
+    type: "Site Institucional & Captação",
+    name: "Erguer Projetos & Engenharia",
+    niche: "Obras Residenciais de Alto Padrão",
+    results: "Leads p/ Obras Acima de R$ 500k",
+    metrics: ["Estética Brutalista", "Filtro de Obra", "Salvador/BA"],
+    image: "/portfolio/erguer-eng.jpg",
+    description:
+      "Presença digital autoral para construtora de alto padrão, combinando precisão técnica, portfólio interativo e parametrização de orçamento.",
+  },
+  {
+    id: "dra-caren",
+    category: "lp",
+    type: "LP de Captação Local",
+    name: "Dra. Caren Stefany",
+    niche: "Fonoaudiologia Neurofuncional",
+    results: "Agenda Lotada via Tráfego Local",
+    metrics: ["Triagem 1 Min", "SEO Local", "100% Domiciliar"],
+    image: "/portfolio/dra-caren.jpg",
+    description:
+      "Página focada em familiares decisores com busca urgente no Google. Clareza clínica, empatia visual e formulário de triagem rápida.",
+  },
+  {
+    id: "certificado-pro",
+    category: "saas",
+    type: "SaaS & Aplicação Web",
+    name: "Certificado Pro — BJJ Edition",
+    niche: "Automação para Academias & Filiais",
+    results: "Emissão em Lote 10x Mais Rápida",
+    metrics: ["React + SaaS UI", "Multi-Filiais", "Fila de Impressão"],
+    image: "/portfolio/certificado-pro.jpg",
+    description:
+      "Plataforma SaaS completa desenvolvida pela Tríade para gestão de graduandos, controle de filiais e impressão automatizada em série.",
+  },
+  {
+    id: "oficina-auto",
+    category: "saas",
+    type: "Sistema Web & Gestão",
+    name: "J. Tosta Centro Automotivo",
+    niche: "Gestão Operacional & Orçamentos",
+    results: "Controle Total de Pátio & OS",
+    metrics: ["Dashboard Real-Time", "Fluxo de Caixa", "CRM Integrado"],
+    image: "/portfolio/oficina-auto.jpg",
+    description:
+      "Sistema operacional customizado para centro automotivo, integrando ordens de serviço, histórico de clientes e acompanhamento financeiro.",
+  },
+  {
+    id: "marcos-editorial",
+    category: "lp",
+    type: "Editorial & Branding",
+    name: "Marcos — High-Fashion Editorial",
+    niche: "Direção de Arte & Portfólio",
+    results: "Experiência Visual Imersiva",
+    metrics: ["Motion Design", "Tipografia Autoral", "Ultra-Fast"],
+    image: "/portfolio/marcos-editorial.jpg",
+    description:
+      "Showcase editorial com tipografia de impacto e transições fluidas, demonstrando o nível de direção criativa da Tríade Studio.",
+  },
+];
+
+const PROOF_PRINTS = [
+  {
+    tag: "PRINT #01 // META & GOOGLE ADS",
+    niche: "Clínica Médica & Longevidade VIP",
+    period: "Últimos 30 dias de operação",
+    highlightMetric: "8.6x ROAS",
+    stats: [
+      { label: "Verba Investida", value: "R$ 4.820" },
+      { label: "Faturamento Gerado", value: "R$ 41.900" },
+      { label: "Custo / Lead VIP", value: "R$ 14,20" },
+    ],
+    chatSender: "Dra. Parceira · Clínica VIP",
+    chatTime: "19:42",
+    chatMessages: [
+      "Rodrigo, surreal o resultado dessa campanha nova junto com a LP.",
+      "Tivemos que segurar a verba na quinta-feira porque a agenda de consultas particulares fechou o mês inteiro. Nunca tínhamos batido esse volume com lead tão qualificado.",
+    ],
+  },
+  {
+    tag: "PRINT #02 // LP + ENGENHARIA DE CONVERSÃO",
+    niche: "Advocacia High-Ticket · Nacional",
+    period: "Comparativo 14 dias pós-launch",
+    highlightMetric: "31.4% Conv.",
+    stats: [
+      { label: "Conversão LP Antiga", value: "9.2%" },
+      { label: "Conversão LP Tríade", value: "31.4%" },
+      { label: "Contratos Fechados", value: "+R$ 84k" },
+    ],
+    chatSender: "Sócio Fundador · Escritório Jurídico",
+    chatTime: "11:18",
+    chatMessages: [
+      "Mestre, passando pra agradecer. Só a virada da Landing Page antiga pra essa nova que vocês construíram já triplicou a conversão no mesmo anúncio de Pesquisa.",
+      "O projeto se pagou inteiro na primeira semana de tráfego rodando.",
+    ],
+  },
+  {
+    tag: "PRINT #03 // AUTOMAÇÃO IA + CRM WHATSAPP",
+    niche: "Engenharia & Obras de Alto Padrão",
+    period: "Pipeline Comercial Automatizado",
+    highlightMetric: "6s Resposta",
+    stats: [
+      { label: "Tempo de Resposta", value: "6 segundos" },
+      { label: "Reuniões / Mês", value: "42 agendadas" },
+      { label: "Leads Perdidos", value: "-68%" },
+    ],
+    chatSender: "Diretor Comercial · Construtora",
+    chatTime: "16:05",
+    chatMessages: [
+      "Antes nosso comercial demorava quase 2 horas pra responder e o cliente já tinha cotado com outro.",
+      "Agora o agente de IA da Tríade atende no ato, filtra quem tem orçamento acima de 500k e já entrega a reunião agendada no calendário dos engenheiros.",
+    ],
+  },
 ];
 
 const StatItem = ({ value, label }: { value: string; label: string }) => (
-  <div className="flex flex-col items-center justify-center transition-transform hover:-translate-y-1 cursor-default">
+  <div className="flex flex-col items-center justify-center">
     <span className="text-base font-black text-white">{value}</span>
     <span className="text-[8px] uppercase tracking-wider text-white/50 font-bold">{label}</span>
   </div>
@@ -45,41 +214,26 @@ const StatItem = ({ value, label }: { value: string; label: string }) => (
 
 export default function App() {
   const [isIcpModalOpen, setIsIcpModalOpen] = useState(false);
-  const [isPortfolioModalOpen, setIsPortfolioModalOpen] = useState(false);
+  const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
+  const [portfolioFilter, setPortfolioFilter] = useState<"all" | "lp" | "high-ticket" | "saas">("all");
   const [icpForm, setIcpForm] = useState({ empresa: "", faturamento: "", verba: "" });
   const [icpError, setIcpError] = useState("");
-  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
-  const [ratings, setRatings] = useState<Record<number, number>>({
-    5: 10,
-    4: 2,
-    3: 0,
-    2: 0,
-    1: 0,
-  });
 
-  useEffect(() => {
-    const saved = localStorage.getItem("triade_ratings");
-    if (saved) setRatings(JSON.parse(saved));
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("triade_ratings", JSON.stringify(ratings));
-  }, [ratings]);
-
-  const handleRatingSubmit = (rating: number) => {
-    setRatings((prev) => ({ ...prev, [rating]: (prev[rating] || 0) + 1 }));
-  };
-
-  const totalRatings = Object.values(ratings).reduce((a, b) => a + b, 0);
+  const filteredPortfolio =
+    portfolioFilter === "all"
+      ? PORTFOLIO_ITEMS
+      : PORTFOLIO_ITEMS.filter((item) => item.category === portfolioFilter);
 
   const handleIcpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (icpForm.verba === "menos-500") {
-      setIcpError("Infelizmente, por não termos planos para iniciantes, não conseguimos te atender no momento :(");
+      setIcpError(
+        "Infelizmente, por focarmos em operações de escala validada, não atendemos verbas abaixo de R$ 500/mês no momento."
+      );
       return;
     }
     setIcpError("");
-    const text = `Fala Dono! Vim pelo site da Tríade Studio.\n\n*Empresa/Insta:* ${icpForm.empresa}\n*Faturamento Atual:* ${icpForm.faturamento}\n*Verba para Anúncios:* ${icpForm.verba}\n\nGostaria de entender se minha empresa tem perfil para a operação de vocês.`;
+    const text = `Fala Rodrigo! Vim pela LP da Tríade Studio.\n\n*Empresa/Insta:* ${icpForm.empresa}\n*Faturamento Atual:* ${icpForm.faturamento}\n*Verba para Anúncios:* ${icpForm.verba}\n\nQuero entender se minha operação tem perfil para escalar com a Tríade.`;
     window.open(`https://wa.me/5511999999999?text=${encodeURIComponent(text)}`, "_blank");
     setIsIcpModalOpen(false);
   };
@@ -92,213 +246,229 @@ export default function App() {
           to { transform: translateX(-33.33%); }
         }
         .animate-marquee {
-          animation: marquee 20s linear infinite;
+          animation: marquee 22s linear infinite;
         }
       `}</style>
 
-      {/* Background glow effects */}
-      <div className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#D4AF37]/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
-      <div className="absolute top-[40%] right-[-10%] w-[600px] h-[600px] bg-white/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+      {/* Ambient background glow effects */}
+      <div className="absolute top-[-15%] left-1/2 -translate-x-1/2 w-[780px] h-[460px] bg-[#D4AF37]/5 blur-[130px] rounded-full pointer-events-none z-0" />
+      <div className="absolute top-[35%] right-[-10%] w-[520px] h-[520px] bg-white/[0.03] blur-[130px] rounded-full pointer-events-none z-0" />
 
       {/* Hero Background Photo */}
       <div
-        className="absolute top-0 left-0 w-full h-[120vh] z-[1] overflow-hidden"
+        className="absolute top-0 left-0 w-full h-[105vh] z-[1] overflow-hidden pointer-events-none"
         style={{
-          maskImage: "linear-gradient(180deg, transparent, black 10%, black 60%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent, black 10%, black 60%, transparent 100%)",
+          maskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 58%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 58%, transparent 100%)",
         }}
       >
         <img
           src="./casaco.png"
           alt="Rodrigo Sousa Background"
-          className="w-full h-full object-cover object-[center_20%] opacity-40 mix-blend-luminosity"
+          className="w-full h-full object-cover object-[center_18%] opacity-35 mix-blend-luminosity"
         />
       </div>
 
-      {/* Portfolio Modal */}
+      {/* Lightbox Modal for Full LP Inspection */}
       <AnimatePresence>
-        {isPortfolioModalOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+        {selectedPortfolio && (
+          <div className="fixed inset-0 z-[210] flex items-center justify-center p-4 md:p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setIsPortfolioModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
+              transition={{ duration: 0.2 }}
+              onClick={() => setSelectedPortfolio(null)}
+              className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-4xl bg-[#0A0A0A] border border-white/10 rounded-3xl p-6 md:p-10 shadow-[0_0_80px_rgba(0,0,0,0.9)] z-10 max-h-[90vh] overflow-y-auto hide-scrollbar"
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              className="relative w-full max-w-5xl bg-[#0A0A0A] border border-white/15 rounded-3xl overflow-hidden shadow-[0_0_90px_rgba(0,0,0,0.95)] z-10 flex flex-col max-h-[90vh]"
             >
-              <button
-                onClick={() => setIsPortfolioModalOpen(false)}
-                className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors bg-white/5 p-2 rounded-full border border-white/10"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+              {/* Modal Top Bar */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#111]">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                  </div>
+                  <div className="h-4 w-px bg-white/10 mx-1" />
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
+                      {selectedPortfolio.type}
+                    </span>
+                    <h4 className="text-sm font-black text-white uppercase tracking-tight">
+                      {selectedPortfolio.name}
+                    </h4>
+                  </div>
+                </div>
 
-              <div className="text-center space-y-4 mb-10">
-                <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-                  Tríade Archive
-                </span>
-                <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-                  Nossas <span className="text-[#D4AF37]">Entregas</span>
-                </h3>
-                <p className="text-white/40 text-xs max-w-xl mx-auto">
-                  Explore ecossistemas digitais de altíssima conversão construídos para nossos parceiros operacionais.
-                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setSelectedPortfolio(null);
+                      setIsIcpModalOpen(true);
+                    }}
+                    className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#c29d2f] active:scale-[0.97] text-black font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-full transition-all duration-150 cursor-pointer"
+                  >
+                    Quero uma estrutura assim <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setSelectedPortfolio(null)}
+                    className="text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-full border border-white/10 cursor-pointer"
+                    aria-label="Fechar visualização"
+                  >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[
-                  { type: "Landing Page", name: "J-Nine Jiu-Jitsu", results: "+300% Leads" },
-                  { type: "Escala SaaS", name: "Davi App", results: "10k MRR" },
-                  { type: "Corporate Site", name: "Boomerang Agência", results: "Rebranding" },
-                  { type: "E-commerce", name: "Gold Aesthetics", results: "R$ 500k/mês" },
-                  { type: "Web App", name: "FitPulse CRM", results: "Automação IA" },
-                  { type: "Landing Page", name: "Mentor 7D", results: "Ticket 5k" },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="group relative bg-[#111] rounded-2xl border border-white/5 overflow-hidden hover:border-[#D4AF37]/30 transition-all cursor-pointer"
-                  >
-                    <div className="aspect-[4/3] bg-black/50 relative overflow-hidden flex items-center justify-center">
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111] to-transparent z-10 bottom-0 h-1/2" />
-                      <div className="w-[80%] h-[70%] bg-white/5 border border-white/10 rounded-t-xl group-hover:scale-105 transition-transform duration-500 flex flex-col">
-                        <div className="h-4 border-b border-white/10 flex items-center px-2 gap-1">
-                          <div className="w-1.5 h-1.5 rounded-full bg-red-500/50" />
-                          <div className="w-1.5 h-1.5 rounded-full bg-yellow-500/50" />
-                          <div className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
-                        </div>
-                        <div className="flex-1 bg-gradient-to-br from-white/5 to-transparent" />
-                      </div>
-                    </div>
-                    <div className="p-5 relative z-20">
-                      <span className="text-[9px] uppercase tracking-widest text-[#D4AF37] font-bold">{item.type}</span>
-                      <h4 className="text-white font-bold text-sm mt-1">{item.name}</h4>
-                      <p className="text-xs text-white/40 mt-3 flex items-center gap-2">
-                        <Zap className="w-3 h-3 text-[#D4AF37] fill-[#D4AF37]/20" /> {item.results}
-                      </p>
-                    </div>
+              {/* Scrollable Full LP Preview */}
+              <div className="overflow-y-auto flex-1 bg-black p-4 md:p-6 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 bg-[#111] border border-white/10 rounded-2xl p-4">
+                  <p className="text-xs text-white/70 max-w-2xl leading-relaxed">
+                    {selectedPortfolio.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPortfolio.metrics.map((m) => (
+                      <span
+                        key={m}
+                        className="text-[10px] font-bold uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 px-3 py-1 rounded-full"
+                      >
+                        {m}
+                      </span>
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#050505]">
+                  <img
+                    src={selectedPortfolio.image}
+                    alt={selectedPortfolio.name}
+                    className="w-full h-auto block"
+                  />
+                </div>
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* ICP Modal */}
+      {/* ICP Qualification Modal */}
       <AnimatePresence>
         {isIcpModalOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[220] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setIsIcpModalOpen(false)}
               className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg bg-[#0A0A0A] border border-[#D4AF37]/20 rounded-3xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-10 max-h-[90vh] overflow-y-auto"
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              className="relative w-full max-w-lg bg-[#0A0A0A] border border-[#D4AF37]/25 rounded-3xl p-7 md:p-8 shadow-[0_0_60px_rgba(0,0,0,0.85)] z-10 max-h-[90vh] overflow-y-auto"
             >
               <button
                 onClick={() => setIsIcpModalOpen(false)}
-                className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors"
+                className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors cursor-pointer"
+                aria-label="Fechar modal"
               >
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
 
-              <div className="text-center space-y-4 mb-8">
-                <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest italic">
-                  ATENÇÃO // FILTRO_DE_CLIENTES
+              <div className="text-center space-y-3 mb-7">
+                <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest">
+                  DIAGNÓSTICO // FILTRO DE ESCALA
                 </span>
                 <h3 className="text-3xl font-black uppercase tracking-tighter text-white">
-                  Filtro de <span className="text-[#D4AF37]">Escala</span>
+                  Aplicar para <span className="text-[#D4AF37]">Diagnóstico</span>
                 </h3>
-                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 my-4">
+                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-3.5 my-3">
                   <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-1">
-                    Oferta de Teste Ativa:
+                    Condição Especial Ativa:
                   </p>
-                  <p className="text-white text-xs font-bold leading-tight">
-                    50% OFF NO 1º MÊS (PAGAMENTO NORMAL DEPOIS) + ANÁLISE COMPLETA + 5 COPYS
+                  <p className="text-white text-xs font-bold leading-snug">
+                    50% OFF NO 1º MÊS + AUDITORIA DE FUNIL + 5 COPYS VALIDADAS
                   </p>
                 </div>
-                <p className="text-white/40 text-xs">
-                  Preencha rapidamente para analisarmos se sua empresa tem o perfil para nossa operação de tráfego.
+                <p className="text-white/45 text-xs">
+                  Preencha em 20 segundos para avaliarmos o momento atual da sua operação.
                 </p>
               </div>
 
-              <form onSubmit={handleIcpSubmit} className="space-y-5">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-white/50 uppercase tracking-widest pl-2">
-                    Qual a sua empresa / @Instagram?
+              <form onSubmit={handleIcpSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
+                    Sua Empresa ou @Instagram
                   </label>
                   <input
                     type="text"
                     required
                     value={icpForm.empresa}
                     onChange={(e) => setIcpForm({ ...icpForm, empresa: e.target.value })}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors"
                     placeholder="@suamarca ou Nome da Empresa"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-white/50 uppercase tracking-widest pl-2">
-                    Faturamento Atual
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
+                    Faturamento Mensal Atual
                   </label>
                   <select
                     required
                     value={icpForm.faturamento}
                     onChange={(e) => setIcpForm({ ...icpForm, faturamento: e.target.value })}
-                    className="w-full bg-[#111] border border-white/10 rounded-xl p-4 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors appearance-none"
+                    className="w-full bg-[#111] border border-white/10 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors appearance-none"
                   >
                     <option value="" disabled>
-                      Selecione...
+                      Selecione a faixa...
                     </option>
-                    <option value="Ainda não faturamos">Iniciante (Ainda não faturo online)</option>
-                    <option value="R$ 10k a R$ 50k">R$ 10.000 a R$ 50.000</option>
-                    <option value="R$ 50k a R$ 100k">R$ 50.000 a R$ 100.000</option>
-                    <option value="Mais de R$ 100k">Acima de R$ 100.000</option>
+                    <option value="Estruturação / Início de Operação">Em estruturação (validando oferta)</option>
+                    <option value="R$ 10k a R$ 50k">R$ 10.000 a R$ 50.000 / mês</option>
+                    <option value="R$ 50k a R$ 100k">R$ 50.000 a R$ 100.000 / mês</option>
+                    <option value="Acima de R$ 100k">Acima de R$ 100.000 / mês</option>
                   </select>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest pl-2">
-                    Verba Disponível p/ Anúncios (Mensal)
+                    Verba Mensal Disponível p/ Anúncios
                   </label>
                   <select
                     required
                     value={icpForm.verba}
                     onChange={(e) => setIcpForm({ ...icpForm, verba: e.target.value })}
-                    className="w-full bg-[#111] border border-[#D4AF37]/30 rounded-xl p-4 text-white text-sm focus:outline-none focus:border-[#D4AF37] transition-colors appearance-none"
+                    className="w-full bg-[#111] border border-[#D4AF37]/30 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37] transition-colors appearance-none"
                   >
                     <option value="" disabled>
-                      Selecione...
+                      Selecione a verba...
                     </option>
-                    <option value="menos-500">Iniciante (Menos de R$ 500) ❌</option>
-                    <option value="500-1k">R$ 500 a R$ 1.000</option>
-                    <option value="1k-3k">R$ 1.000 a R$ 3.000</option>
-                    <option value="3k-10k">R$ 3.000 a R$ 10.000</option>
-                    <option value="10k+">Acima de R$ 10.000</option>
+                    <option value="menos-500">Menos de R$ 500 / mês ❌</option>
+                    <option value="R$ 1.000 a R$ 3.000">R$ 1.000 a R$ 3.000 / mês</option>
+                    <option value="R$ 3.000 a R$ 10.000">R$ 3.000 a R$ 10.000 / mês</option>
+                    <option value="Acima de R$ 10.000">Acima de R$ 10.000 / mês</option>
                   </select>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full mt-6 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black font-black uppercase tracking-widest hover:scale-[1.02] transition-transform flex items-center justify-center gap-3"
+                  className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black font-black uppercase tracking-widest text-xs hover:brightness-110 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  Avançar para WhatsApp <ArrowRight className="w-4 h-4" />
+                  Falar com Estrategista no WhatsApp <ArrowRight className="w-4 h-4" />
                 </button>
                 {icpError && <p className="text-red-400 text-xs text-center mt-2">{icpError}</p>}
               </form>
@@ -308,180 +478,208 @@ export default function App() {
       </AnimatePresence>
 
       {/* Header */}
-      <header className="flex justify-between items-center p-4 md:p-6 relative z-50 pt-6 md:pt-10 w-full max-w-7xl mx-auto">
-        <div className="flex-shrink-0">
-          <div className="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.05)] overflow-hidden p-1">
+      <header className="flex justify-between items-center px-4 md:px-8 py-5 md:py-7 relative z-50 w-full max-w-7xl mx-auto">
+        <a href="#home" className="flex-shrink-0 flex items-center gap-3 group">
+          <div className="w-11 h-11 md:w-14 md:h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.04)] overflow-hidden p-1 group-hover:border-[#D4AF37]/40 transition-colors">
             <img
               src={TRIADE_LOGO}
               alt="Tríade Studio"
-              className="w-full h-full object-contain scale-135 hover:scale-150 transition-transform duration-500"
+              className="w-full h-full object-contain scale-135 group-hover:scale-145 transition-transform duration-300"
             />
           </div>
-        </div>
+        </a>
 
-        <nav className="flex items-center gap-0.5 md:gap-3 bg-[#0A0A0A]/40 backdrop-blur-xl border border-white/10 p-1 md:p-1.5 rounded-full shadow-2xl overflow-x-auto whitespace-nowrap max-w-[85vw] md:max-w-full hide-scrollbar">
+        <nav className="flex items-center gap-1 md:gap-2 bg-[#0A0A0A]/70 backdrop-blur-xl border border-white/10 p-1 md:p-1.5 rounded-full shadow-2xl overflow-x-auto whitespace-nowrap max-w-[84vw] md:max-w-full hide-scrollbar">
           <a href="#home">
-            <GlowingButton className="h-7 md:h-9 !px-3 md:!px-5 text-[8px] md:text-[10px]">Home</GlowingButton>
+            <GlowingButton className="h-8 md:h-9 !px-3 md:!px-4 text-[9px] md:text-[10px]">Home</GlowingButton>
           </a>
           <a href="#services" className="hidden sm:block">
-            <GlowingButton className="h-7 md:h-9 !px-3 md:!px-5 text-[8px] md:text-[10px]">Serviços</GlowingButton>
+            <GlowingButton className="h-8 md:h-9 !px-3 md:!px-4 text-[9px] md:text-[10px]">Ecossistema</GlowingButton>
           </a>
-          <a href="#cases">
-            <GlowingButton className="h-7 md:h-9 !px-3 md:!px-5 text-[8px] md:text-[10px]">Resultados</GlowingButton>
+          <a href="#portfolio">
+            <GlowingButton className="h-8 md:h-9 !px-3 md:!px-4 text-[9px] md:text-[10px]">Portfólio</GlowingButton>
+          </a>
+          <a href="#cases" className="hidden md:block">
+            <GlowingButton className="h-8 md:h-9 !px-3 md:!px-4 text-[9px] md:text-[10px]">Prints & ROI</GlowingButton>
           </a>
           <GlowingButton
             onClick={() => setIsIcpModalOpen(true)}
-            className="h-7 md:h-9 !px-3 md:!px-5 text-[8px] md:text-[10px]"
+            className="h-8 md:h-9 !px-3.5 md:!px-5 bg-[#D4AF37] border-[#D4AF37] text-black hover:text-black hover:bg-[#c29d2f] font-black text-[9px] md:text-[10px]"
           >
-            Contato
-          </GlowingButton>
-          <GlowingButton
-            onClick={() => setIsIcpModalOpen(true)}
-            className="h-7 md:h-9 !px-3 md:!px-5 bg-[#D4AF37] border-[#D4AF37] text-black hover:text-black hover:bg-[#996515] font-black text-[8px] md:text-[10px]"
-          >
-            Acesso <ArrowRight className="w-2.5 h-2.5 md:w-3 md:h-3 ml-1 md:ml-2 inline" />
+            <span>Acesso</span>
+            <ArrowRight className="w-3 h-3 shrink-0" />
           </GlowingButton>
         </nav>
       </header>
 
-      {/* Hero Section */}
-      <section id="home" className="relative pt-10 md:pt-20 pb-20 md:pb-32 flex flex-col items-center justify-center min-h-[90vh]">
+      {/* =====================================================================
+          DOBRA 1: HERO SECTION (Clean spacing, zero overlap on desktop)
+         ===================================================================== */}
+      <section
+        id="home"
+        className="relative pt-6 md:pt-14 pb-16 md:pb-24 px-4 sm:px-6 max-w-[1440px] mx-auto flex flex-col items-center justify-center min-h-[84svh]"
+      >
+        {/* Top Authority Pill */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.35 }}
+          className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full mb-6 relative z-10"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/70">
+            Tráfego Pago · Automações IA · LPs de Alta Conversão
+          </span>
+        </motion.div>
+
+        {/* Lead Element: Main Title */}
         <motion.h1
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-5xl sm:text-7xl md:text-[8rem] lg:text-[10rem] font-black tracking-tighter uppercase text-center leading-[0.85] text-white drop-shadow-[0_0_50px_rgba(255,255,255,0.1)] relative z-10 px-4"
+          initial={{ opacity: 0, y: 12, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+          className="text-5xl sm:text-7xl md:text-8xl xl:text-[7.25rem] 2xl:text-[8.5rem] font-black tracking-tighter uppercase text-center leading-[0.88] text-white drop-shadow-[0_0_50px_rgba(255,255,255,0.08)] relative z-10 max-w-4xl mx-auto"
         >
           ORGANIZAÇÃO <br />
           DA <span className="text-[#D4AF37]">ROI</span>
         </motion.h1>
 
-        {/* Description & Buttons */}
+        {/* Support Element: Subtitle & CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-8 md:mt-12 flex flex-col items-center gap-6 md:gap-8 relative z-10 max-w-2xl text-center px-6"
+          transition={{ duration: 0.45, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
+          className="mt-6 md:mt-8 flex flex-col items-center gap-6 relative z-10 max-w-xl text-center px-4"
         >
-          <p className="text-white/60 text-sm md:text-base leading-relaxed">
-            De análises preditivas a automações de CRM avançadas, explore como nossa tecnologia pode escalar suas vendas e manter você à frente da concorrência no digital.
+          <p className="text-white/65 text-sm md:text-base leading-relaxed">
+            Unimos aquisição paga baseada em dados, Landing Pages engenheiradas para converter e agentes de IA no WhatsApp para transformar cliques em lucro previsível.
           </p>
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+
+          <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
             <button
               onClick={() => setIsIcpModalOpen(true)}
-              className="w-full sm:w-auto justify-center bg-white text-black px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-gray-200 transition-colors"
+              className="w-full sm:w-auto justify-center bg-white text-black px-7 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-gray-200 active:scale-[0.97] transition-all duration-150 shadow-[0_0_30px_rgba(255,255,255,0.15)] cursor-pointer"
             >
-              Solicitar Análise <ArrowRight className="w-4 h-4" />
+              Solicitar Diagnóstico <ArrowRight className="w-4 h-4" />
             </button>
             <a
-              href="#services"
-              className="w-full sm:w-auto justify-center bg-white/5 border border-white/10 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 transition-colors flex items-center"
+              href="#portfolio"
+              className="w-full sm:w-auto justify-center bg-white/[0.05] border border-white/15 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:border-[#D4AF37]/40 active:scale-[0.97] transition-all duration-150 flex items-center gap-2"
             >
-              Ver Ecossistema
+              Ver LPs & Projetos <Eye className="w-4 h-4 text-[#D4AF37]" />
             </a>
           </div>
         </motion.div>
 
-        {/* Top Left Card: Portfolio Trigger */}
-        <motion.button
-          onClick={() => setIsPortfolioModalOpen(true)}
-          initial={{ opacity: 0, x: -50, rotate: -5 }}
-          animate={{ opacity: 1, x: 0, rotate: 0 }}
-          transition={{ duration: 1, delay: 0.6 }}
-          className="flex lg:absolute max-lg:relative max-lg:w-full max-w-sm max-lg:mt-12 lg:left-[5%] xl:left-[15%] lg:top-[25%] bg-[#0A0A0A] border border-white/10 p-5 rounded-2xl w-full lg:w-64 flex-col gap-3 shadow-2xl z-20 hover:border-[#D4AF37]/50 transition-colors group cursor-pointer text-left"
-        >
-          <div className="flex justify-between items-center bg-[#111] p-3 rounded-xl border border-white/5 group-hover:bg-[#151515] transition-colors w-full">
-            <span className="text-[10px] uppercase text-white/50 tracking-widest font-bold">Acessar Portfólio</span>
-            <ChevronRight className="w-3 h-3 text-[#D4AF37] group-hover:translate-x-1 transition-transform" />
-          </div>
-          <div className="bg-white/5 p-3 rounded-xl border border-white/10 flex items-center gap-3">
-            <Layers className="w-4 h-4 text-white/40" />
-            <span className="text-xs text-white/70">Apps & LPs de Alta Escala</span>
-          </div>
-        </motion.button>
-
-        {/* Bottom Left Card: Escala */}
-        <motion.div
-          initial={{ opacity: 0, x: -50, rotate: -5 }}
-          animate={{ opacity: 1, x: 0, rotate: 0 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="flex lg:absolute max-lg:relative max-lg:w-full max-w-sm max-lg:mt-4 lg:left-[5%] xl:left-[15%] lg:bottom-[15%] bg-[#0A0A0A] border border-white/10 p-5 rounded-2xl w-full lg:w-64 flex-col gap-4 shadow-2xl z-20"
-        >
-          <div className="flex items-center gap-3 border-b border-white/5 pb-3">
-            <Target className="w-4 h-4 text-white/50" />
-            <span className="text-xs font-bold text-white/50 uppercase tracking-widest">Escala</span>
-          </div>
-          <div className="space-y-3">
-            <div className="bg-white/5 rounded-lg p-3 text-xs flex justify-between items-center text-white/80">
-              <span>Google Ads</span>
-              <CheckCircle className="w-4 h-4 text-[#D4AF37]" />
+        {/* Desktop Floating Cards — Positioned cleanly on outer rails (xl+) with zero title overlap */}
+        {/* Left Rail */}
+        <div className="w-full max-w-md xl:max-w-none mt-10 xl:mt-0 grid grid-cols-1 sm:grid-cols-2 xl:block gap-4 relative z-20">
+          {/* Top Left Card: Portfolio Shortcut */}
+          <motion.a
+            href="#portfolio"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-250px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-2.5 shadow-2xl hover:border-[#D4AF37]/50 active:scale-[0.98] transition-all duration-150 group cursor-pointer text-left"
+          >
+            <div className="flex justify-between items-center bg-[#121212] px-3 py-2.5 rounded-xl border border-white/5 group-hover:border-[#D4AF37]/20 transition-colors w-full">
+              <span className="text-[10px] uppercase text-white/60 tracking-widest font-bold">
+                Explorar Portfólio
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 transition-transform" />
             </div>
-            <div className="bg-[#D4AF37]/10 rounded-lg p-3 text-xs flex justify-between items-center border border-[#D4AF37]/20">
-              <span className="text-[#D4AF37]">Meta Ads</span>
-              <Zap className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+            <div className="bg-white/[0.04] px-3 py-2.5 rounded-xl border border-white/10 flex items-center gap-2.5">
+              <Layers className="w-4 h-4 text-[#D4AF37] shrink-0" />
+              <span className="text-xs font-semibold text-white/80">8+ LPs & SaaS ao Vivo</span>
             </div>
-          </div>
-        </motion.div>
+          </motion.a>
 
-        {/* Right Stack: Stats + Marquee */}
+          {/* Bottom Left Card: Aquisição */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-85px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#D4AF37]" />
+                <span className="text-[11px] font-bold text-white/60 uppercase tracking-widest">Aquisição</span>
+              </div>
+              <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                Ativa
+              </span>
+            </div>
+            <div className="space-y-2">
+              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs flex justify-between items-center text-white/80">
+                <span>Google Ads Search</span>
+                <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
+              </div>
+              <div className="bg-[#D4AF37]/10 rounded-lg px-3 py-2 text-xs flex justify-between items-center border border-[#D4AF37]/25">
+                <span className="text-[#D4AF37] font-semibold">Meta Ads Scale</span>
+                <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Right Rail: Stats + Marquee */}
         <motion.div
-          initial={{ opacity: 0, x: 50, rotate: 2 }}
-          animate={{ opacity: 1, x: 0, rotate: 0 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="flex lg:absolute max-lg:relative max-lg:w-full max-w-sm max-lg:mt-8 lg:right-[5%] xl:right-[10%] lg:top-[20%] flex-col gap-4 z-20 w-full lg:w-72"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          className="flex xl:absolute xl:right-4 2xl:right-10 xl:top-[16%] flex-col gap-3.5 z-20 w-full max-w-md xl:w-64 mt-4 xl:mt-0"
         >
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/80 p-6 backdrop-blur-xl shadow-2xl">
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 h-40 w-40 rounded-full bg-white/5 blur-3xl pointer-events-none" />
+          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/90 p-5 backdrop-blur-xl shadow-2xl">
             <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 border border-white/10">
-                  <Target className="h-5 w-5 text-white" />
+              <div className="flex items-center gap-3.5 mb-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25">
+                  <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
                 </div>
                 <div>
-                  <div className="text-2xl font-black tracking-tight text-white mb-0.5">10</div>
-                  <div className="text-[9px] text-white/50 uppercase tracking-widest font-bold">Projetos Entregues</div>
+                  <div className="text-2xl font-black tracking-tight text-white leading-none mb-1">15+</div>
+                  <div className="text-[9px] text-white/50 uppercase tracking-widest font-bold">
+                    Ecossistemas Entregues
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2 mb-6">
+              <div className="space-y-1.5 mb-4">
                 <div className="flex justify-between text-[10px] font-bold">
-                  <span className="text-white/50 uppercase tracking-widest">Satisfação</span>
-                  <span className="text-white">98%</span>
+                  <span className="text-white/50 uppercase tracking-widest">Retenção & ROI</span>
+                  <span className="text-[#D4AF37]">98%</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
                   <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#D4AF37] to-white" />
                 </div>
               </div>
 
-              <div className="h-px w-full bg-white/10 mb-5" />
+              <div className="h-px w-full bg-white/10 mb-4" />
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <StatItem value="5+" label="Anos" />
-                <div className="w-px h-full bg-white/10 mx-auto" />
-                <StatItem value="24/7" label="Suporte" />
-                <div className="w-px h-full bg-white/10 mx-auto" />
-                <StatItem value="100%" label="Qualidade" />
+              <div className="grid grid-cols-3 gap-1 text-center">
+                <StatItem value="7.4x" label="ROAS Médio" />
+                <StatItem value="24/7" label="IA Ativa" />
+                <StatItem value="<1.2s" label="Load LP" />
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] font-bold tracking-widest text-white/70">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500" />
                   </span>
-                  ACTIVE
+                  OPERAÇÃO ATIVA
                 </div>
-                <div className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/20 bg-[#D4AF37]/5 px-2.5 py-1 text-[9px] font-bold tracking-widest text-[#D4AF37]">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/10 px-2.5 py-1 text-[9px] font-bold tracking-widest text-[#D4AF37]">
                   <Crown className="w-3 h-3" />
-                  PREMIUM
+                  HIGH-TICKET
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/80 py-4 backdrop-blur-xl">
-            <h3 className="mb-4 px-5 text-[9px] font-bold text-white/40 uppercase tracking-widest text-center">
-              Marcas Atendidas
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A]/90 py-3.5 backdrop-blur-xl">
+            <h3 className="mb-2.5 px-4 text-[9px] font-bold text-white/40 uppercase tracking-widest text-center">
+              Operações Transformadas
             </h3>
             <div
               className="relative flex overflow-hidden w-full"
@@ -490,14 +688,14 @@ export default function App() {
                 WebkitMaskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
               }}
             >
-              <div className="animate-marquee flex gap-8 whitespace-nowrap px-4 w-max">
+              <div className="animate-marquee flex gap-6 whitespace-nowrap px-4 w-max">
                 {[...BRANDS, ...BRANDS, ...BRANDS].map((brand, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-1.5 opacity-50 transition-all hover:opacity-100 hover:scale-105 cursor-default grayscale hover:grayscale-0"
+                    className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity cursor-default"
                   >
-                    <brand.icon className="h-4 w-4 text-white/80 fill-current" />
-                    <span className="text-sm font-bold text-white tracking-tight">{brand.name}</span>
+                    <brand.icon className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span className="text-xs font-bold text-white tracking-tight">{brand.name}</span>
                   </div>
                 ))}
               </div>
@@ -505,258 +703,629 @@ export default function App() {
           </div>
         </motion.div>
 
-        {/* Tool Pills */}
+        {/* Decoration: Stack Pills */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="mt-20 flex flex-wrap justify-center gap-3 max-w-2xl px-6 relative z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, delay: 0.25 }}
+          className="mt-12 md:mt-14 flex flex-wrap justify-center gap-2.5 max-w-2xl px-4 relative z-10"
         >
-          {["Meta Ads", "Google Ads", "Tailwind", "Next.js", "Framer", "CRM IA", "Web Design"].map((tech, i) => (
+          {[
+            "Meta Ads",
+            "Google Ads",
+            "Landing Pages High-Speed",
+            "React & Next.js",
+            "Agentes CRM IA",
+            "n8n Workflows",
+            "SEO Local",
+          ].map((tech) => (
             <div
-              key={i}
-              className="px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 text-xs text-white/50 flex items-center gap-2 hover:bg-white/10 transition-colors uppercase tracking-widest cursor-default"
+              key={tech}
+              className="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-[11px] text-white/55 flex items-center gap-2 hover:border-white/25 hover:text-white/80 transition-colors uppercase tracking-wider cursor-default"
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-white/20"></div> {tech}
+              <div className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/60" /> {tech}
             </div>
           ))}
         </motion.div>
       </section>
 
-      {/* Ecossistema Section */}
-      <section id="services" className="py-32 px-6 relative max-w-6xl mx-auto">
-        <div className="text-center mb-20 space-y-4">
-          <div className="inline-flex items-center gap-2 bg-[#D4AF37]/10 px-4 py-2 rounded-full border border-[#D4AF37]/20 mb-6 group cursor-default">
-            <Sparkles className="w-4 h-4 text-[#D4AF37] animate-pulse" />
+      {/* =====================================================================
+          DOBRA 2: NOSSO ECOSSISTEMA (Static Bento Grid — No Flipping Cards)
+         ===================================================================== */}
+      <section id="services" className="py-20 md:py-24 px-6 relative max-w-6xl mx-auto border-t border-white/5">
+        <div className="text-center mb-14 space-y-3.5">
+          <div className="inline-flex items-center gap-2 bg-[#D4AF37]/10 px-4 py-1.5 rounded-full border border-[#D4AF37]/25">
+            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
             <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-black">
-              Oferta Especial: 50% OFF no 1º Mês + Análise & 5 Copys
+              Arquitetura Completa de Crescimento
             </span>
           </div>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-            Nosso <span className="text-white/30">Ecossistema</span>
+            Nosso <span className="text-[#D4AF37]">Ecossistema</span>
           </h2>
-          <p className="text-white/40 text-xs md:text-sm max-w-xl mx-auto">
-            Desenvolvemos a infraestrutura necessária para escalar seu negócio com tecnologia de ponta e performance agressiva.
+          <p className="text-white/45 text-xs md:text-sm max-w-2xl mx-auto leading-relaxed">
+            Tráfego sozinho não faz milagre se a página é lenta ou se o comercial demora para responder. Atuamos nas 3 pontas que determinam o lucro da sua operação.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
-          <div className="h-[450px]">
-            <CardFlip
-              title="Performance Agressiva"
-              subtitle="Escala & Lucro Diário"
-              description="Gerenciamos suas campanhas em Meta e Google com foco total em ROI. Usamos análise de dados proprietária para encontrar o equilíbrio entre custo de aquisição e escala vertical."
-              features={[
-                "Análise Preditiva de Dados",
-                "Otimização de LTV e CAC",
-                "Gestão de Tráfego de Alta Escala",
-                "Reporting em Tempo Real",
-              ]}
-              color="#D4AF37"
-              onClickAction={() => setIsIcpModalOpen(true)}
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Pillar 1: Performance Agressiva */}
+          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+            <div className="relative z-10 space-y-6">
+              {/* Top header */}
+              <div className="flex items-center justify-between">
+                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
+                  <BarChart3 className="w-5 h-5 text-[#D4AF37]" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
+                  Pilar 01 · Aquisição
+                </span>
+              </div>
+
+              {/* Visual Dashboard Mockup */}
+              <div className="rounded-2xl bg-[#050505] border border-white/10 p-4 space-y-3">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-white/40 uppercase tracking-widest font-bold">Curva de Escala & ROAS</span>
+                  <span className="text-emerald-400 font-black">+240% ROI</span>
+                </div>
+                <div className="h-24 relative flex items-end pt-4 border-b border-white/10">
+                  <svg className="w-full h-full overflow-visible" viewBox="0 0 200 70" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.3" />
+                        <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M0,62 Q40,55 75,38 T145,20 T200,6 L200,70 L0,70 Z"
+                      fill="url(#goldArea)"
+                    />
+                    <path
+                      d="M0,62 Q40,55 75,38 T145,20 T200,6"
+                      fill="none"
+                      stroke="#D4AF37"
+                      strokeWidth="2.5"
+                    />
+                    <circle cx="75" cy="38" r="3.5" fill="#D4AF37" />
+                    <circle cx="145" cy="20" r="3.5" fill="#D4AF37" />
+                    <circle cx="200" cy="6" r="4" fill="#ffffff" />
+                  </svg>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
+                    <span className="text-white/40">Meta Ads</span>
+                    <span className="text-white font-bold">Escala Criativa</span>
+                  </div>
+                  <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
+                    <span className="text-white/40">Google Ads</span>
+                    <span className="text-[#D4AF37] font-bold">Alta Intenção</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Title & Description */}
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
+                  Escala & Lucro Diário
+                </p>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
+                  Performance Agressiva
+                </h3>
+                <p className="text-xs text-white/55 leading-relaxed">
+                  Gestão científica de tráfego em Meta Ads e Google Ads focada em CAC saudável e lucro líquido no caixa, não em métricas de vaidade.
+                </p>
+              </div>
+
+              {/* Visible Deliverables List */}
+              <ul className="space-y-2.5 pt-1 border-t border-white/5">
+                {[
+                  "Campanhas Full-Funnel (Pesquisa, Meta & Remarketing)",
+                  "Traqueamento Avançado (API de Conversões & GTM)",
+                  "Otimização Diária de Criativos, Lances e CAC",
+                  "Relatórios de Lucro e Previsibilidade em Tempo Real",
+                ].map((feat) => (
+                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
+                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              onClick={() => setIsIcpModalOpen(true)}
+              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
+            >
+              <span>Escalar Aquisição</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-          <div className="h-[450px]">
-            <CardFlip
-              title="Automações com IA"
-              subtitle="Eficiência Operacional"
-              description="Transformamos seu CRM em uma máquina de vendas. Integramos fluxos de WhatsApp com agentes inteligentes que falam a voz da sua marca e qualificam leads 24/7."
-              features={[
-                "WhatsApp Flows Inteligentes",
-                "Workflows Customizados",
-                "Qualificação Automática",
-                "Sincronização de Funil",
-              ]}
-              color="#D4AF37"
-              onClickAction={() => setIsIcpModalOpen(true)}
-            />
+
+          {/* Pillar 2: Automações com IA */}
+          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+            <div className="relative z-10 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-[#D4AF37]" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
+                  Pilar 02 · Velocidade
+                </span>
+              </div>
+
+              {/* Visual Workflow Mockup */}
+              <div className="rounded-2xl bg-[#050505] border border-white/10 p-3.5 space-y-2">
+                <div className="bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Zap className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span className="text-[11px] font-semibold text-white/80">1. Lead entra pela LP / Anúncio</span>
+                  </div>
+                  <span className="text-[9px] font-bold text-white/40">0.0s</span>
+                </div>
+                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/25 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Bot className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span className="text-[11px] font-bold text-[#D4AF37]">2. IA Qualifica & Tira Dúvidas</span>
+                  </div>
+                  <span className="text-[9px] font-black text-[#D4AF37]">6s · 24/7</span>
+                </div>
+                <div className="bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Database className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-[11px] font-semibold text-white/80">3. Reunião / Venda no CRM</span>
+                  </div>
+                  <span className="text-[9px] font-bold text-emerald-400">Sync</span>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
+                  Eficiência Comercial 24/7
+                </p>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
+                  Automações & CRM com IA
+                </h3>
+                <p className="text-xs text-white/55 leading-relaxed">
+                  Nenhum lead esfria esperando atendimento humano. Construímos agentes no WhatsApp com a voz da sua marca que qualificam e agendam no ato.
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 pt-1 border-t border-white/5">
+                {[
+                  "Agentes de IA no WhatsApp Treinados no seu Negócio",
+                  "Qualificação Automática de Perfil e Orçamento (ICP)",
+                  "Follow-up Automático de Leads Inativos & No-Show",
+                  "Integração Completa via n8n, Evolution API & CRM",
+                ].map((feat) => (
+                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
+                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              onClick={() => setIsIcpModalOpen(true)}
+              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
+            >
+              <span>Automatizar Atendimento</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-          <div className="h-[450px]">
-            <CardFlip
-              title="Web Design & SEO"
-              subtitle="Conversão & Autoridade"
-              description="Construímos ecossistemas digitais que não são apenas bonitos, mas que convertem. De Landing Pages de alta escala a estratégias de SEO local para dominar seu nicho."
-              features={[
-                "High Performance LPs",
-                "Mobile-First Design",
-                "SEO Local e Orgânico",
-                "Experiência do Usuário (UX)",
-              ]}
-              color="#D4AF37"
-              onClickAction={() => setIsIcpModalOpen(true)}
-            />
+
+          {/* Pillar 3: Web Design & SEO */}
+          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+            <div className="relative z-10 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
+                  <Layers className="w-5 h-5 text-[#D4AF37]" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
+                  Pilar 03 · Conversão
+                </span>
+              </div>
+
+              {/* Visual Conversion Comparison Mockup */}
+              <div className="rounded-2xl bg-[#050505] border border-white/10 p-4 space-y-3">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-white/40 uppercase tracking-widest font-bold">Performance de Página</span>
+                  <span className="text-[#D4AF37] font-black">99/100 Speed</span>
+                </div>
+                <div className="space-y-2.5 pt-1">
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px]">
+                      <span className="text-white/40">LP Comum do Mercado</span>
+                      <span className="text-white/40 font-bold">8% a 11% Conv.</span>
+                    </div>
+                    <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full w-[28%] bg-white/20 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px]">
+                      <span className="text-white font-bold">LP Engenharia Tríade</span>
+                      <span className="text-[#D4AF37] font-black">28% a 38% Conv.</span>
+                    </div>
+                    <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full w-[88%] bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] rounded-full shadow-[0_0_12px_#D4AF37]" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-1 text-[10px] text-white/50 border-t border-white/5">
+                  <span className="flex items-center gap-1">
+                    <Search className="w-3 h-3 text-[#D4AF37]" /> SEO & Google Meu Negócio
+                  </span>
+                  <span className="text-white/80 font-bold">Incluso</span>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
+                  Conversão & Autoridade
+                </p>
+                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
+                  Web Design & SEO Local
+                </h3>
+                <p className="text-xs text-white/55 leading-relaxed">
+                  Desenvolvemos Landing Pages e sistemas sob medida que carregam em menos de 1 segundo, transmitem autoridade imediata e dobram o aproveitamento dos cliques.
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 pt-1 border-t border-white/5">
+                {[
+                  "Landing Pages de Alta Conversão (React / Next.js)",
+                  "Copywriting Persuasivo & Arquitetura de Retenção",
+                  "Experiência Mobile-First com Fluidez Nativa",
+                  "Otimização SEO & Google Meu Negócio para Busca Local",
+                ].map((feat) => (
+                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
+                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <a
+              href="#portfolio"
+              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
+            >
+              <span>Ver LPs Construídas</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Testimonial & Rating Section */}
-      <section id="cases" className="py-32 px-6 relative max-w-6xl mx-auto border-t border-white/5">
-        <div className="text-center mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-            <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Resultados Reais</span>
-          </div>
-          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-            O Que <span className="text-white/30">Dizem</span>
-          </h2>
-          <p className="text-white/40 text-xs md:text-sm max-w-xl mx-auto">
-            Nossa performance fala por si mesma. Veja como ajudamos nossos parceiros a escalarem seus negócios.
-          </p>
-        </div>
-
-        <div className="flex flex-col md:flex-row items-center justify-center gap-12">
-          {/* Single Video Testimonial Card */}
-          <div className="bg-[#0A0A0A] border border-white/10 rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 group hover:border-[#D4AF37]/30 transition-colors relative">
-            <div className="aspect-[9/16] bg-black/50 rounded-2xl relative overflow-hidden border border-white/5 flex items-center justify-center cursor-pointer">
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
-              <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center group-hover:bg-[#D4AF37]/20 transition-all border border-white/10 z-20">
-                <svg className="w-6 h-6 text-white group-hover:text-[#D4AF37] fill-current" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
-              <div className="absolute bottom-6 left-6 right-6 z-20 space-y-1">
-                <p className="text-xs font-black uppercase tracking-widest text-white leading-none">Nicho Oculto</p>
-                <p className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest">+R$ 100k Faturados</p>
-              </div>
+      {/* =====================================================================
+          DOBRA 3: VITRINE REAL DE ENTREGAS / PORTFÓLIO DE LPS & SAAS
+         ===================================================================== */}
+      <section id="portfolio" className="py-20 md:py-24 px-6 relative max-w-6xl mx-auto border-t border-white/5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
+              <Layers className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-black">
+                Tríade Archive // Projetos Reais
+              </span>
             </div>
-
-            <div className="text-center">
-              <h4 className="text-white font-bold text-sm">Case de Sucesso #01</h4>
-              <p className="text-white/40 text-[10px] uppercase tracking-widest mt-1">Mais vídeos em breve...</p>
-            </div>
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white leading-none">
+              LPs & Sistemas <span className="text-[#D4AF37]">Que Convertem</span>
+            </h2>
+            <p className="text-white/45 text-xs md:text-sm max-w-xl leading-relaxed">
+              Passe o mouse sobre os projetos (ou clique para abrir a página completa) e veja o nível de engenharia visual e copy que entregamos em cada operação.
+            </p>
           </div>
 
-          {/* Rating Widget */}
-          <div className="w-full max-w-md space-y-6">
-            <div className="space-y-1 mb-8">
-              <h4 className="text-xl font-black text-white uppercase tracking-tighter">
-                Satisfação <span className="text-[#D4AF37]">Geral</span>
-              </h4>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold font-sans">
-                Baseado nos últimos 12 projetos entregues
-              </p>
-            </div>
-
-            <ReviewFilterGroup defaultValue="all">
-              <ReviewFilterItem value="5" stars={5} count={ratings[5]} total={totalRatings} />
-              <ReviewFilterItem value="4" stars={4} count={ratings[4]} total={totalRatings} />
-              <ReviewFilterItem value="3" stars={3} count={ratings[3]} total={totalRatings} />
-              <ReviewFilterItem value="2" stars={2} count={ratings[2]} total={totalRatings} />
-              <ReviewFilterItem value="1" stars={1} count={ratings[1]} total={totalRatings} />
-            </ReviewFilterGroup>
-
-            <div className="flex justify-start">
+          {/* Filter Tabs */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "all", label: "Todos (8)" },
+              { id: "lp", label: "Landing Pages" },
+              { id: "high-ticket", label: "High-Ticket & Lançamentos" },
+              { id: "saas", label: "SaaS & Sistemas" },
+            ].map((tab) => (
               <button
-                onClick={() => setIsRatingModalOpen(true)}
-                className="text-[10px] uppercase tracking-widest font-black text-[#D4AF37] border-b border-[#D4AF37]/30 pb-0.5 hover:border-[#D4AF37] transition-all"
+                key={tab.id}
+                onClick={() => setPortfolioFilter(tab.id as any)}
+                className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+                  portfolioFilter === tab.id
+                    ? "bg-[#D4AF37] text-black border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+                    : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white hover:border-white/25"
+                }`}
               >
-                + Avaliar Projeto
+                {tab.label}
               </button>
-            </div>
-
-            <div className="pt-4 border-t border-white/5">
-              <p className="text-[11px] text-white/60 leading-relaxed italic">
-                "A entrega da Tríade mudou nosso ROI do dia pra noite. A velocidade de execução e o design das LPs são de outro nível."
-              </p>
-            </div>
+            ))}
           </div>
+        </div>
+
+        {/* Portfolio Grid with Auto-Scroll on Hover inside macOS Frame */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredPortfolio.map((item) => (
+            <div
+              key={item.id}
+              onClick={() => setSelectedPortfolio(item)}
+              className="group relative bg-[#0A0A0A] rounded-3xl border border-white/10 overflow-hidden hover:border-[#D4AF37]/40 transition-colors duration-200 cursor-pointer flex flex-col"
+            >
+              {/* Browser Mockup Frame */}
+              <div className="bg-[#121212] border-b border-white/10 px-4 py-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-red-500/60" />
+                  <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
+                  <div className="w-2 h-2 rounded-full bg-green-500/60" />
+                </div>
+                <span className="text-[9px] font-mono text-white/35 truncate max-w-[180px]">
+                  triadestudio.com/{item.id}
+                </span>
+                <ExternalLink className="w-3 h-3 text-white/30 group-hover:text-[#D4AF37] transition-colors" />
+              </div>
+
+              {/* Viewport Window with Auto-Scrolling Real Screenshot */}
+              <div className="h-[230px] bg-[#050505] relative overflow-hidden">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  loading="lazy"
+                  className="w-full h-auto block object-top lp-scroll-preview"
+                />
+                {/* Bottom subtle fade + Hover badge */}
+                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/60 to-transparent pointer-events-none" />
+                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md border border-white/15 group-hover:border-[#D4AF37]/40 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-white/80 group-hover:text-[#D4AF37] transition-colors">
+                  <Eye className="w-3 h-3" /> Inspecionar LP
+                </div>
+              </div>
+
+              {/* Project Meta */}
+              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-[9px] uppercase tracking-widest text-[#D4AF37] font-black">
+                      {item.type}
+                    </span>
+                    <span className="text-[9px] text-white/40 font-semibold">{item.niche}</span>
+                  </div>
+                  <h3 className="text-lg font-black text-white uppercase tracking-tight group-hover:text-[#D4AF37] transition-colors">
+                    {item.name}
+                  </h3>
+                  <p className="text-xs text-white/50 mt-2 leading-relaxed line-clamp-2">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white/90">
+                    <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]/20" />
+                    <span>{item.results}</span>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {item.metrics.slice(0, 2).map((m) => (
+                      <span
+                        key={m}
+                        className="text-[8px] uppercase tracking-wider font-bold bg-white/5 border border-white/10 text-white/50 px-2 py-0.5 rounded-md"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Team & Exclusive Offer Section */}
+      {/* =====================================================================
+          DOBRA 4: LIDERANÇA & OFERTA EXCLUSIVA
+         ===================================================================== */}
       <TeamSectionBlock onPromoClick={() => setIsIcpModalOpen(true)} />
 
-      {/* FAQ Section */}
-      <div className="border-t border-white/5 pb-24 relative overflow-hidden">
+      {/* =====================================================================
+          DOBRA 5: O QUE DIZEM (PRINTS DE RESULTADOS & BASTIDORES — ANTES DO FAQ)
+         ===================================================================== */}
+      <section id="cases" className="py-20 md:py-24 px-6 relative max-w-6xl mx-auto border-t border-white/5">
+        <div className="text-center mb-14 space-y-3.5">
+          <div className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
+            <MessageSquareCheck className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span className="text-[10px] uppercase tracking-widest text-white/60 font-bold">
+              Bastidores & Prints Reais
+            </span>
+          </div>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+            O Que <span className="text-[#D4AF37]">Dizem</span> Nossos Parceiros
+          </h2>
+          <p className="text-white/45 text-xs md:text-sm max-w-xl mx-auto leading-relaxed">
+            Contra números e agenda cheia não há argumentos. Veja os prints de performance e o feedback direto no WhatsApp de quem escalou com a Tríade.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {PROOF_PRINTS.map((item, idx) => (
+            <div
+              key={idx}
+              className="rounded-3xl bg-[#0A0A0A] border border-white/10 hover:border-[#D4AF37]/30 transition-colors p-6 flex flex-col justify-between gap-6"
+            >
+              {/* Top Verified Metrics Print Box */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-[#D4AF37]">
+                    {item.tag}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-black bg-[#D4AF37] px-2.5 py-0.5 rounded-full">
+                    {item.highlightMetric}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-base font-black text-white uppercase tracking-tight">{item.niche}</h3>
+                  <p className="text-[10px] text-white/40 uppercase tracking-widest">{item.period}</p>
+                </div>
+
+                {/* Dashboard Print Strip */}
+                <div className="grid grid-cols-3 gap-2 bg-[#050505] border border-white/10 rounded-2xl p-3">
+                  {item.stats.map((st) => (
+                    <div key={st.label} className="space-y-0.5">
+                      <span className="text-[8px] uppercase tracking-wider text-white/40 block">
+                        {st.label}
+                      </span>
+                      <span className="text-xs font-black text-white block">{st.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Simulated WhatsApp Print Bubble */}
+              <div className="rounded-2xl bg-[#0F1412] border border-emerald-500/20 p-4 space-y-2.5 relative">
+                <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="text-[10px] font-bold text-emerald-300/90 uppercase tracking-wider">
+                      {item.chatSender}
+                    </span>
+                  </div>
+                  <span className="text-[9px] text-white/30 font-mono">WhatsApp · {item.chatTime}</span>
+                </div>
+
+                <div className="space-y-2">
+                  {item.chatMessages.map((msg, mIdx) => (
+                    <div
+                      key={mIdx}
+                      className="bg-[#17211D] border border-emerald-500/10 rounded-xl rounded-tl-sm px-3.5 py-2.5 text-xs text-white/85 leading-relaxed"
+                    >
+                      "{msg}"
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-end gap-1 text-[9px] text-emerald-400/70 font-semibold pt-0.5">
+                  <ShieldCheck className="w-3 h-3" /> Resultado Verificado pela Operação
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          DOBRA 6: PERGUNTAS FREQUENTES (FAQ)
+         ===================================================================== */}
+      <div id="faq" className="border-t border-white/5 py-10 relative overflow-hidden">
         <FAQ
           title="Frequentes"
           subtitle="Tire suas Dúvidas"
           categories={{
-            investimento: "Investimento",
-            tecnologia: "Tecnologia",
+            investimento: "Investimento & Escala",
+            tecnologia: "LPs & Automação IA",
             sobre: "Sobre a Tríade",
           }}
           faqData={{
             investimento: [
               {
-                question: "Qual o investimento mínimo mensal?",
+                question: "Qual o investimento mínimo mensal recomendado em anúncios?",
                 answer:
-                  "Para que possamos gerar resultados reais e escala consistente, recomendamos um investimento mínimo de R$ 1.500/mês diretamente nas plataformas de anúncio (Meta/Google), fora os honorários da agência.",
+                  "Para gerarmos dados estatísticos e escala consistente com retorno real, recomendamos uma verba mínima a partir de R$ 1.500/mês paga diretamente nas plataformas (Meta Ads / Google Ads), além do fee operacional da Tríade.",
+              },
+              {
+                question: "Como funciona a condição de 50% OFF no primeiro mês?",
+                answer:
+                  "Para empresas aprovadas no nosso Filtro de Escala, reduzimos nossos honorários pela metade nos primeiros 30 dias e entregamos a auditoria de funil + 5 copys validadas sem custo adicional, para que o próprio ROI da operação pague a continuidade.",
               },
             ],
             tecnologia: [
               {
-                question: "Além dos anúncios, vocês fazem as Landing Pages?",
+                question: "Além do tráfego, vocês mesmos desenvolvem as Landing Pages?",
                 answer:
-                  "Sim, faz parte da nossa oferta de Web Design Elevado construir a infraestrutura completa de Landing Pages de altíssima conversão integradas às campanhas.",
+                  "Sim! Diferente de agências tradicionais que usam templates lentos, construímos Landing Pages proprietárias em código moderno (React, Next.js e Tailwind) com carregamento abaixo de 1.2s e foco total em conversão.",
               },
               {
-                question: "Como vocês usam IA nos processos?",
+                question: "Como funcionam os Agentes de IA no WhatsApp?",
                 answer:
-                  "As inteligências artificiais entram na automação do CRM, fluxos de WhatsApp instantâneos (chatbots treinados com a voz da sua marca) e análise rápida de dados preditivos para tomadas de decisão na gestão de tráfego.",
+                  "Integramos seu WhatsApp ao CRM com agentes treinados especificamente na sua oferta. Eles respondem em menos de 10 segundos 24 horas por dia, tiram dúvidas técnicas, filtram curiosos e entregam o lead qualificado ou agendado para você.",
               },
             ],
             sobre: [
               {
-                question: "Vocês atendem iniciantes que ainda não faturam?",
+                question: "Vocês atendem negócios que estão começando do zero absoluto?",
                 answer:
-                  "Nosso foco corporativo é em escala de empresas validadas. Não costumamos atuar com produtos que ainda não tiveram suas primeiras dezenas de vendas comprovadas, para não comprometermos a expectativa de ROI.",
+                  "Nosso foco é acelerar operações que já possuem um serviço, clínica, escritório ou produto validado e precisam de uma estrutura profissional de aquisição, página de alta conversão e atendimento automatizado.",
+              },
+              {
+                question: "Quem vai cuidar da minha conta no dia a dia?",
+                answer:
+                  "Sua operação é acompanhada diretamente pelos sócios-fundadores (Rodrigo Sousa na performance/arquitetura e Ana Beatriz na estratégia criativa/copy), garantindo execução sênior do início ao fim.",
               },
             ],
           }}
         />
       </div>
 
-      {/* Integrations Footer */}
-      <section className="py-24 px-6 relative max-w-4xl mx-auto border-t border-white/5">
-        <div className="flex flex-col items-center justify-center text-center space-y-4 mb-16 relative">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-[#D4AF37]/5 blur-[80px] rounded-full pointer-events-none"></div>
-          <div className="inline-flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10 relative z-10">
-            <Database className="w-3 h-3 text-white/40" />
-            <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Flow 2026</span>
+      {/* =====================================================================
+          DOBRA 7: INTEGRAÇÕES (FLOW 2026) & FOOTER
+         ===================================================================== */}
+      <section className="py-20 px-6 relative max-w-4xl mx-auto border-t border-white/5">
+        <div className="flex flex-col items-center justify-center text-center space-y-3.5 mb-12 relative">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] bg-[#D4AF37]/5 blur-[80px] rounded-full pointer-events-none" />
+          <div className="inline-flex items-center gap-2 bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10 relative z-10">
+            <Database className="w-3 h-3 text-[#D4AF37]" />
+            <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold">Stack & Flow 2026</span>
           </div>
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter text-white relative z-10">
-            Conecte-se <span className="text-[#D4AF37]">Facilmente</span>
+            Conectado à Sua <span className="text-[#D4AF37]">Operação</span>
           </h2>
-          <p className="text-white/40 text-xs max-w-md relative z-10">
-            Nossas soluções são projetadas para integrar perfeitamente com as melhores ferramentas e CRMs do mercado.
+          <p className="text-white/45 text-xs md:text-sm max-w-md relative z-10 leading-relaxed">
+            Integramos toda a sua esteira de aquisição e vendas com as ferramentas mais rápidas e confiáveis do mercado.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             "Meta Ads Suite",
             "Google Analytics 4",
             "ActiveCampaign",
-            "Evoluiton API",
+            "Evolution API",
             "n8n Workflows",
-            "Stripe",
-            "Figma",
-            "Vercel",
-          ].map((item, idx) => (
+            "Stripe & Asaas",
+            "Figma & React",
+            "Vercel Edge",
+          ].map((item) => (
             <div
-              key={idx}
-              className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-center text-xs text-white/50 uppercase tracking-widest font-bold hover:bg-white/10 hover:text-white transition-colors text-center"
+              key={item}
+              className="bg-white/[0.03] border border-white/10 rounded-xl p-4 flex items-center justify-center text-xs text-white/60 uppercase tracking-widest font-bold hover:border-[#D4AF37]/30 hover:text-white transition-colors text-center"
             >
               {item}
             </div>
           ))}
         </div>
 
-        <div className="mt-24 text-center">
+        <div className="mt-14 text-center">
           <button
             onClick={() => setIsIcpModalOpen(true)}
-            className="inline-flex items-center gap-3 text-xs uppercase tracking-widest text-[#D4AF37] hover:text-[#996515] font-bold transition-colors"
+            className="inline-flex items-center gap-3 bg-white/5 hover:bg-[#D4AF37] text-[#D4AF37] hover:text-black border border-[#D4AF37]/30 hover:border-[#D4AF37] px-8 py-4 rounded-full text-xs uppercase tracking-widest font-black transition-all duration-150 active:scale-[0.97] cursor-pointer"
           >
-            Iniciar Crescimento <ArrowRight className="w-4 h-4" />
+            Iniciar Diagnóstico de Escala <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
 
-      <RatingModal
-        isOpen={isRatingModalOpen}
-        onClose={() => setIsRatingModalOpen(false)}
-        onSubmit={handleRatingSubmit}
-      />
+      {/* Footer */}
+      <footer className="border-t border-white/5 py-8 px-6 text-center text-[11px] text-white/35">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <img src={TRIADE_LOGO} alt="Tríade Studio" className="w-6 h-6 object-contain opacity-70" />
+            <span className="font-bold uppercase tracking-widest text-white/50">Tríade Studio</span>
+          </div>
+          <p className="uppercase tracking-widest text-[10px]">
+            © 2026 Tríade Studio · Organização da ROI · Todos os direitos reservados.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
