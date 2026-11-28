@@ -1123,12 +1123,7 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          DOBRA 4: LIDERANÇA & OFERTA EXCLUSIVA
-         ===================================================================== */}
-      <TeamSectionBlock onPromoClick={() => setIsIcpModalOpen(true)} />
-
-      {/* =====================================================================
-          DOBRA 5: O QUE DIZEM (PRINTS DE RESULTADOS & BASTIDORES — ANTES DO FAQ)
+          DOBRA 4: O QUE DIZEM (PRINTS DE RESULTADOS & BASTIDORES — ANTES DO FAQ)
          ===================================================================== */}
       <section id="cases" className="py-20 md:py-24 px-6 relative max-w-6xl mx-auto border-t border-white/5">
         <div className="text-center mb-14 space-y-3.5">
@@ -1214,7 +1209,7 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          DOBRA 6: PERGUNTAS FREQUENTES (FAQ)
+          DOBRA 5: PERGUNTAS FREQUENTES (FAQ)
          ===================================================================== */}
       <div id="faq" className="border-t border-white/5 py-10 relative overflow-hidden">
         <FAQ
@@ -1265,6 +1260,11 @@ export default function App() {
           }}
         />
       </div>
+
+      {/* =====================================================================
+          DOBRA 6: LIDERANÇA & OFERTA EXCLUSIVA (DEPOIS DO FAQ)
+         ===================================================================== */}
+      <TeamSectionBlock onPromoClick={() => setIsIcpModalOpen(true)} />
 
       {/* =====================================================================
           DOBRA 7: INTEGRAÇÕES (FLOW 2026) & FOOTER
