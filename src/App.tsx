@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { FAQ } from "./components/ui/faq-tabs";
 import { GlowingButton } from "./components/ui/glowing-button";
-import { TeamSectionBlock } from "./components/ui/team-section";
+import { TeamSectionBlock, PromoOfferBanner } from "./components/ui/team-section";
 
 const TRIADE_LOGO = "./logo.png";
 
@@ -1120,6 +1120,9 @@ export default function App() {
             </div>
           ))}
         </div>
+
+        {/* Condição Exclusiva logo abaixo dos prints/depoimentos */}
+        <PromoOfferBanner onPromoClick={() => setIsIcpModalOpen(true)} />
       </section>
 
       {/* =====================================================================
@@ -1206,6 +1209,9 @@ export default function App() {
             </div>
           ))}
         </div>
+
+        {/* Condição Exclusiva logo abaixo dos prints/depoimentos */}
+        <PromoOfferBanner onPromoClick={() => setIsIcpModalOpen(true)} />
       </section>
 
       {/* =====================================================================
@@ -1262,9 +1268,9 @@ export default function App() {
       </div>
 
       {/* =====================================================================
-          DOBRA 6: LIDERANÇA & OFERTA EXCLUSIVA (DEPOIS DO FAQ)
+          DOBRA 6: LIDERANÇA (DEPOIS DO FAQ)
          ===================================================================== */}
-      <TeamSectionBlock onPromoClick={() => setIsIcpModalOpen(true)} />
+      <TeamSectionBlock />
 
       {/* =====================================================================
           DOBRA 7: INTEGRAÇÕES (FLOW 2026) & FOOTER

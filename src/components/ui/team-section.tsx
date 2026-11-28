@@ -217,7 +217,49 @@ function TeamMemberCard({ member }: { member: (typeof teamMembers)[0] }) {
   );
 }
 
-export function TeamSectionBlock({ onPromoClick }: { onPromoClick?: () => void }) {
+export function PromoOfferBanner({ onPromoClick }: { onPromoClick?: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+      className="mt-14 text-center"
+    >
+      <Card className="inline-flex flex-col items-center gap-5 rounded-[2rem] border border-[#D4AF37]/30 bg-[#080808]/90 px-8 py-9 md:px-14 md:py-10 shadow-[0_0_70px_rgba(212,175,55,0.08)] backdrop-blur-2xl relative overflow-hidden group max-w-2xl w-full">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/10 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col items-center gap-3">
+          <Badge className="bg-[#D4AF37] text-black font-black uppercase tracking-[0.2em] text-[10px] px-4 py-1 rounded-full border-0">
+            Condição Exclusiva de Entrada
+          </Badge>
+          <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+            50% OFF <span className="text-[#D4AF37]">NO 1º MÊS</span>
+          </h3>
+          <p className="max-w-lg text-xs font-bold uppercase tracking-widest text-white/50 leading-relaxed">
+            + Auditoria Completa de Funil & Traqueamento GRATUITA <br />
+            <span className="text-white/90">+ 5 Criativos & Copys de Alta Conversão Validados</span> <br />
+            <span className="text-[10px] normal-case font-normal text-white/35 mt-1 block">
+              Válido para empresas aprovadas no Filtro de Escala (honorários normais a partir do 2º mês)
+            </span>
+          </p>
+          <Button
+            size="lg"
+            className="group/btn relative overflow-hidden rounded-full bg-[#D4AF37] hover:bg-[#c29d2f] active:scale-[0.97] px-9 py-4 text-black shadow-xl shadow-[#D4AF37]/20 transition-all duration-150 mt-2 cursor-pointer"
+            onClick={onPromoClick}
+          >
+            <span className="relative font-black uppercase tracking-[0.18em] text-[11px]">
+              Resgatar Condição Agora
+            </span>
+            <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform duration-150" />
+          </Button>
+        </div>
+      </Card>
+    </motion.div>
+  );
+}
+
+export function TeamSectionBlock() {
   return (
     <section
       aria-labelledby="team-section-heading"
@@ -265,45 +307,6 @@ export function TeamSectionBlock({ onPromoClick }: { onPromoClick?: () => void }
           {teamMembers.map((member, index) => (
             <TeamMemberCard key={index} member={member} />
           ))}
-        </motion.div>
-
-        {/* PROMO BANNER CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-14 text-center"
-        >
-          <Card className="inline-flex flex-col items-center gap-5 rounded-[2rem] border border-[#D4AF37]/30 bg-[#080808]/90 px-8 py-9 md:px-14 md:py-10 shadow-[0_0_70px_rgba(212,175,55,0.08)] backdrop-blur-2xl relative overflow-hidden group max-w-2xl w-full">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/10 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col items-center gap-3">
-              <Badge className="bg-[#D4AF37] text-black font-black uppercase tracking-[0.2em] text-[10px] px-4 py-1 rounded-full border-0">
-                Condição Exclusiva de Entrada
-              </Badge>
-              <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-                50% OFF <span className="text-[#D4AF37]">NO 1º MÊS</span>
-              </h3>
-              <p className="max-w-lg text-xs font-bold uppercase tracking-widest text-white/50 leading-relaxed">
-                + Auditoria Completa de Funil & Traqueamento GRATUITA <br />
-                <span className="text-white/90">+ 5 Criativos & Copys de Alta Conversão Validados</span> <br />
-                <span className="text-[10px] normal-case font-normal text-white/35 mt-1 block">
-                  Válido para empresas aprovadas no Filtro de Escala (honorários normais a partir do 2º mês)
-                </span>
-              </p>
-              <Button
-                size="lg"
-                className="group/btn relative overflow-hidden rounded-full bg-[#D4AF37] hover:bg-[#c29d2f] active:scale-[0.97] px-9 py-4 text-black shadow-xl shadow-[#D4AF37]/20 transition-all duration-150 mt-2 cursor-pointer"
-                onClick={onPromoClick}
-              >
-                <span className="relative font-black uppercase tracking-[0.18em] text-[11px]">
-                  Resgatar Condição Agora
-                </span>
-                <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform duration-150" />
-              </Button>
-            </div>
-          </Card>
         </motion.div>
       </div>
     </section>
