@@ -17,7 +17,7 @@ export const FAQ = ({
   return (
     <section
       className={cn(
-        "relative overflow-hidden bg-transparent px-4 py-12 text-foreground",
+        "relative overflow-hidden bg-transparent px-4 py-8 md:py-12 text-foreground",
         className
       )}
       {...props}
@@ -35,10 +35,10 @@ export const FAQ = ({
 
 const FAQHeader = ({ title, subtitle }: any) => (
   <div className="relative z-10 flex flex-col items-center justify-center text-center">
-    <span className="mb-3 inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full font-black text-[#D4AF37] uppercase tracking-widest text-[10px]">
+    <span className="mb-2.5 inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full font-black text-[#D4AF37] uppercase tracking-widest text-[10px]">
       {subtitle}
     </span>
-    <h2 className="mb-8 text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
+    <h2 className="mb-5 text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
       Perguntas <span className="text-[#D4AF37]">{title}</span>
     </h2>
     <span className="pointer-events-none absolute -top-[320px] left-1/2 z-0 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#D4AF37]/10 to-[#D4AF37]/5 blur-3xl" />
@@ -76,7 +76,7 @@ const FAQTabs = ({ categories, selected, setSelected }: any) => (
 );
 
 const FAQList = ({ faqData, selected }: any) => (
-  <div className="mx-auto mt-10 max-w-3xl">
+  <div className="mx-auto mt-7 max-w-3xl">
     <AnimatePresence mode="wait">
       {Object.entries(faqData).map(([category, questions]: any) => {
         if (selected === category) {

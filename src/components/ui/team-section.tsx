@@ -224,7 +224,7 @@ export function PromoOfferBanner({ onPromoClick }: { onPromoClick?: () => void }
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-      className="mt-14 text-center"
+      className="mt-8 md:mt-10 text-center"
     >
       <Card className="inline-flex flex-col items-center gap-5 rounded-[2rem] border border-[#D4AF37]/30 bg-[#080808]/90 px-8 py-9 md:px-14 md:py-10 shadow-[0_0_70px_rgba(212,175,55,0.08)] backdrop-blur-2xl relative overflow-hidden group max-w-2xl w-full">
         <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/10 via-transparent to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -262,7 +262,7 @@ export function TeamSectionBlock() {
   return (
     <section
       aria-labelledby="team-section-heading"
-      className="relative w-full overflow-hidden px-6 py-20 md:py-24 border-t border-white/5"
+      className="relative w-full overflow-hidden px-6 py-10 md:py-14 border-t border-white/5"
     >
       {/* Clean static ambient glow (off main thread) */}
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -272,7 +272,7 @@ export function TeamSectionBlock() {
 
       <div className="mx-auto max-w-6xl">
         {/* Header */}
-        <div className="mb-14 text-center space-y-4">
+        <div className="mb-8 text-center space-y-3">
           <div className="inline-block">
             <Badge
               className="gap-2 bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 backdrop-blur rounded-full px-4 py-1.5 uppercase font-bold tracking-[0.2em] text-[10px]"

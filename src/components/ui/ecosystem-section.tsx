@@ -256,14 +256,14 @@ export function EcosystemSection({
   const currentMeta = PILLARS_META[activePillar];
 
   return (
-    <section id="services" className="relative z-20 -mt-4 md:-mt-8 pb-20 md:pb-28">
+    <section id="services" className="relative z-20 -mt-2 md:-mt-4 pb-10 md:pb-14">
       {/* 1. Scroll-Velocity Kinetic Seam coupling Fold 1 -> Fold 2 */}
       <VelocityRibbon />
 
       {/* 2. Elevated Obsidian Architectural Deck */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 md:pt-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-9 md:pt-12">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 md:mb-8">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 bg-[#D4AF37]/10 px-3.5 py-1.5 rounded-full border border-[#D4AF37]/25">
               <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
