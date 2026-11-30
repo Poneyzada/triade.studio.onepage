@@ -236,10 +236,9 @@ export function PromoOfferBanner({ onPromoClick }: { onPromoClick?: () => void }
           <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
             50% OFF <span className="text-[#D4AF37]">NO 1º MÊS</span>
           </h3>
-          <p className="max-w-lg text-xs font-bold uppercase tracking-widest text-white/50 leading-relaxed">
-            + Auditoria Completa de Funil & Traqueamento GRATUITA <br />
-            <span className="text-white/90">+ 5 Criativos & Copys de Alta Conversão Validados</span> <br />
-            <span className="text-[10px] normal-case font-normal text-white/35 mt-1 block">
+          <p className="max-w-lg text-xs font-bold uppercase tracking-widest text-white/60 leading-relaxed">
+            + Análise Completa da Conta de Anúncios &amp; Funil <span className="text-[#D4AF37]">GRATUITA</span> <br />
+            <span className="text-[10px] normal-case font-normal text-white/40 mt-1.5 block">
               Válido para empresas aprovadas no Filtro de Escala (honorários normais a partir do 2º mês)
             </span>
           </p>

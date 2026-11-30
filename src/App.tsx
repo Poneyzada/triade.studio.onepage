@@ -322,7 +322,7 @@ export default function App() {
     }
     setIcpError("");
     const text = `Fala Rodrigo! Vim pela LP da Tríade Studio.\n\n*Empresa/Insta:* ${icpForm.empresa}\n*Faturamento Atual:* ${icpForm.faturamento}\n*Verba para Anúncios:* ${icpForm.verba}\n\nQuero entender se minha operação tem perfil para escalar com a Tríade.`;
-    window.open(`https://wa.me/5511999999999?text=${encodeURIComponent(text)}`, "_blank");
+    window.open(`https://wa.me/5521981831429?text=${encodeURIComponent(text)}`, "_blank");
     setIsIcpModalOpen(false);
   };
 
@@ -577,7 +577,7 @@ export default function App() {
                     Condição Especial Ativa:
                   </p>
                   <p className="text-white text-xs font-bold leading-snug">
-                    50% OFF NO 1º MÊS + AUDITORIA DE FUNIL + 5 COPYS VALIDADAS
+                    50% OFF NO 1º MÊS + ANÁLISE COMPLETA DA CONTA GRATUITA
                   </p>
                 </div>
                 <p className="text-white/45 text-xs">
@@ -1360,7 +1360,7 @@ export default function App() {
               {
                 question: "Como funciona a condição de 50% OFF no primeiro mês?",
                 answer:
-                  "Para empresas aprovadas no nosso Filtro de Escala, reduzimos nossos honorários pela metade nos primeiros 30 dias e entregamos a auditoria de funil + 5 copys validadas sem custo adicional, para que o próprio ROI da operação pague a continuidade.",
+                  "Para empresas aprovadas no nosso Filtro de Escala, reduzimos nossos honorários pela metade nos primeiros 30 dias e entregamos uma análise completa da sua conta de anúncios e funil sem custo adicional, para que o próprio ROI da operação pague a continuidade.",
               },
             ],
             tecnologia: [
