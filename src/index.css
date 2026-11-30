@@ -19,6 +19,7 @@
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
   scroll-behavior: smooth;
   background-color: #030303;
   color: #ffffff;
@@ -27,6 +28,7 @@ html {
 body {
   background-color: #030303;
   color: #ffffff;
+  overscroll-behavior: none;
   overflow-x: hidden;
 }
 
@@ -34,9 +36,19 @@ button, a, [role="button"] {
   touch-action: manipulation;
 }
 
-button, [role="button"] {
+button, [role="button"], .no-select {
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
 }
 
 /* Prevent iOS Safari zoom on input focus */
@@ -63,14 +75,47 @@ button, [role="button"] {
   scrollbar-width: none;
 }
 
-/* Smooth Portfolio Preview Scroll on Hover */
+/* Smooth Portfolio Preview Scroll gated to fine pointers */
 .lp-scroll-preview {
-  transition: transform 4.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 4.5s var(--ease-out);
   will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .group:hover .lp-scroll-preview {
     transform: translateY(calc(-100% + 220px));
+  }
+}
+
+/* Marquee animation (compositor-only transform) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-33.33%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 22s linear infinite;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .marquee-wrap:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .lp-scroll-preview {
+    transition: none;
   }
 }

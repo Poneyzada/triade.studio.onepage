@@ -46,21 +46,32 @@ const FAQHeader = ({ title, subtitle }: any) => (
 );
 
 const FAQTabs = ({ categories, selected, setSelected }: any) => (
-  <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5">
-    {Object.entries(categories).map(([key, label]: any) => (
-      <button
-        key={key}
-        onClick={() => setSelected(key)}
-        className={cn(
-          "relative overflow-hidden whitespace-nowrap rounded-full border px-4 py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all duration-150 active:scale-[0.97] cursor-pointer",
-          selected === key
-            ? "border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black shadow-[0_0_20px_rgba(212,175,55,0.25)]"
-            : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:border-white/20"
-        )}
-      >
-        <span className="relative z-10">{label}</span>
-      </button>
-    ))}
+  <div className="relative z-10 flex flex-wrap items-center justify-center gap-2">
+    {Object.entries(categories).map(([key, label]: any) => {
+      const isSelected = selected === key;
+      return (
+        <button
+          key={key}
+          type="button"
+          onClick={() => setSelected(key)}
+          className={cn(
+            "relative overflow-hidden whitespace-nowrap rounded-full border px-4 py-2 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors duration-150 active:scale-[0.97] cursor-pointer",
+            isSelected
+              ? "border-[#D4AF37] text-black"
+              : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:border-white/20"
+          )}
+        >
+          {isSelected && (
+            <motion.span
+              layoutId="faq-active-pill"
+              transition={{ type: "spring", duration: 0.35, bounce: 0.14 }}
+              className="absolute inset-0 z-0 bg-gradient-to-r from-[#D4AF37] to-[#996515] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+            />
+          )}
+          <span className="relative z-10">{label}</span>
+        </button>
+      );
+    })}
   </div>
 );
 

@@ -1,5 +1,11 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValueEvent,
+} from "framer-motion";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   ChevronRight,
@@ -14,20 +20,18 @@ import {
   Hexagon,
   Layers,
   MessageSquareCheck,
-  Search,
-  Sparkles,
   Target,
   TrendingUp,
   Triangle,
   Zap,
-  Bot,
-  BarChart3,
   ShieldCheck,
   Eye,
 } from "lucide-react";
 import { FAQ } from "./components/ui/faq-tabs";
 import { GlowingButton } from "./components/ui/glowing-button";
 import { TeamSectionBlock, PromoOfferBanner } from "./components/ui/team-section";
+import { EcosystemSection } from "./components/ui/ecosystem-section";
+import { BottomSheet } from "./components/ui/bottom-sheet";
 
 const TRIADE_LOGO = "./logo.png";
 
@@ -304,8 +308,33 @@ export default function App() {
   const [selectedPortfolio, setSelectedPortfolio] = useState<PortfolioItem | null>(null);
   const [portfolioFilter, setPortfolioFilter] = useState<"all" | "lp" | "high-ticket" | "saas">("all");
   const [showAllMobile, setShowAllMobile] = useState(false);
+  const [showMobileDock, setShowMobileDock] = useState(false);
   const [icpForm, setIcpForm] = useState({ empresa: "", faturamento: "", verba: "" });
   const [icpError, setIcpError] = useState("");
+
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollY, scrollYProgress } = useScroll();
+  const topBarScaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const shouldShow = latest > 280;
+    setShowMobileDock((prev) => (prev === shouldShow ? prev : shouldShow));
+  });
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroPhotoScale = useTransform(heroScroll, [0, 1], [1, 1.08]);
+  const heroPhotoOpacity = useTransform(heroScroll, [0, 0.85], [0.36, 0.06]);
+  const heroTitleY = useTransform(heroScroll, [0, 1], [0, -24]);
+  const heroRailY = useTransform(heroScroll, [0, 1], [0, -34]);
+  const heroRailOpacity = useTransform(heroScroll, [0, 0.8], [1, 0.25]);
 
   const filteredPortfolio =
     portfolioFilter === "all"
@@ -328,330 +357,277 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#030303] text-white selection:bg-[#D4AF37] selection:text-black font-sans relative overflow-x-hidden">
-      <style>{`
-        @keyframes marquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-33.33%); }
-        }
-        .animate-marquee {
-          animation: marquee 22s linear infinite;
-        }
-      `}</style>
+      {/* Top Scroll Progress Hairline */}
+      <motion.div
+        style={{ scaleX: topBarScaleX }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#996515] via-[#D4AF37] to-[#F3E5AB] origin-left z-[120] pointer-events-none"
+      />
 
       {/* Ambient background glow effects */}
       <div className="absolute top-[-15%] left-1/2 -translate-x-1/2 w-[780px] h-[460px] bg-[#D4AF37]/5 blur-[130px] rounded-full pointer-events-none z-0" />
       <div className="absolute top-[35%] right-[-10%] w-[520px] h-[520px] bg-white/[0.03] blur-[130px] rounded-full pointer-events-none z-0" />
 
-      {/* Hero Background Photo */}
-      <div
-        className="absolute top-0 left-0 w-full h-[105vh] z-[1] overflow-hidden pointer-events-none"
+      {/* Hero Background Photo with Scroll Depth */}
+      <motion.div
         style={{
+          opacity: heroPhotoOpacity,
+          scale: heroPhotoScale,
           maskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 58%, transparent 100%)",
           WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 12%, black 58%, transparent 100%)",
         }}
+        className="absolute top-0 left-0 w-full h-[105svh] z-[1] overflow-hidden pointer-events-none origin-top"
       >
         <img
           src="./casaco.png"
           alt="Rodrigo Sousa Background"
-          className="w-full h-full object-cover object-[center_18%] opacity-35 mix-blend-luminosity"
+          className="w-full h-full object-cover object-[center_18%] mix-blend-luminosity"
         />
-      </div>
+      </motion.div>
 
-      {/* Portfolio Archive Modal (Triggered by Hero "Explorar Portfólio") */}
-      <AnimatePresence>
-        {isPortfolioModalOpen && (
-          <div className="fixed inset-0 z-[205] flex items-center justify-center p-3 sm:p-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsPortfolioModalOpen(false)}
-              className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-              className="relative w-full max-w-6xl bg-[#0A0A0A] border border-white/15 rounded-3xl p-5 sm:p-8 shadow-[0_0_90px_rgba(0,0,0,0.95)] z-10 max-h-[90vh] overflow-y-auto hide-scrollbar"
-            >
+      {/* Portfolio Archive Sheet (Swipeable on Mobile, Centered on Desktop) */}
+      <BottomSheet
+        isOpen={isPortfolioModalOpen}
+        onClose={() => setIsPortfolioModalOpen(false)}
+        maxWidthClass="sm:max-w-6xl"
+        zIndexClass="z-[205]"
+        ariaLabel="Explorar Portfólio Tríade Studio"
+      >
+        <div className="p-5 sm:p-8">
+          <div className="text-center space-y-3 mb-7">
+            <span className="inline-flex items-center gap-2 text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
+              Tríade Archive // Projetos Reais
+            </span>
+            <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white">
+              Nossas <span className="text-[#D4AF37]">Entregas</span>
+            </h3>
+            <p className="text-white/45 text-xs max-w-xl mx-auto">
+              Toque em qualquer projeto para inspecionar a página completa.
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-2 pt-2">
+              {PORTFOLIO_FILTERS.map((tab) => {
+                const isSelected = portfolioFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setPortfolioFilter(tab.id);
+                      setShowAllMobile(false);
+                    }}
+                    className={`relative px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-colors duration-150 active:scale-[0.97] cursor-pointer ${
+                      isSelected
+                        ? "text-black border-[#D4AF37]"
+                        : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white"
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="portfolio-modal-tab-pill"
+                        transition={{ type: "spring", duration: 0.34, bounce: 0.14 }}
+                        className="absolute inset-0 rounded-full bg-[#D4AF37]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredPortfolio.map((item, idx) => (
+              <PortfolioCard
+                key={item.id}
+                item={item}
+                onSelect={(proj) => setSelectedPortfolio(proj)}
+                className={idx >= 3 && !showAllMobile ? "hidden md:flex" : "flex"}
+              />
+            ))}
+          </div>
+
+          {filteredPortfolio.length > 3 && (
+            <div className="mt-6 text-center md:hidden">
               <button
-                onClick={() => setIsPortfolioModalOpen(false)}
-                className="sticky top-0 float-right text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-full border border-white/10 cursor-pointer z-20"
-                aria-label="Fechar portfólio"
+                type="button"
+                onClick={() => setShowAllMobile((prev) => !prev)}
+                className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#D4AF37]/30 text-[#D4AF37] px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-[0.97] cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                {showAllMobile
+                  ? "Minimizar Projetos"
+                  : `Ver Todos os Projetos (+${filteredPortfolio.length - 3})`}
               </button>
+            </div>
+          )}
+        </div>
+      </BottomSheet>
 
-              <div className="text-center space-y-3 mb-7">
-                <span className="inline-flex items-center gap-2 text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
-                  Tríade Archive // Projetos Reais
-                </span>
-                <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white">
-                  Nossas <span className="text-[#D4AF37]">Entregas</span>
-                </h3>
-                <p className="text-white/45 text-xs max-w-xl mx-auto">
-                  Clique em qualquer projeto para abrir a página completa em tela cheia.
+      {/* Lightbox Sheet for Full LP Inspection */}
+      <BottomSheet
+        isOpen={Boolean(selectedPortfolio)}
+        onClose={() => setSelectedPortfolio(null)}
+        maxWidthClass="sm:max-w-5xl"
+        zIndexClass="z-[230]"
+        ariaLabel={selectedPortfolio?.name ?? "Visualização de Projeto"}
+      >
+        {selectedPortfolio && (
+          <div className="flex flex-col">
+            {/* Sheet Header Bar */}
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 bg-[#111] pr-14 sm:pr-16">
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                </div>
+                <div className="hidden sm:block h-4 w-px bg-white/10 mx-1" />
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
+                    {selectedPortfolio.type}
+                  </span>
+                  <h4 className="text-sm font-black text-white uppercase tracking-tight">
+                    {selectedPortfolio.name}
+                  </h4>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedPortfolio(null);
+                  setIsIcpModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#c29d2f] active:scale-[0.97] text-black font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-full transition-all duration-150 cursor-pointer shrink-0"
+              >
+                <span>Quero assim</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Scrollable Full LP Preview */}
+            <div className="bg-black p-4 md:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 bg-[#111] border border-white/10 rounded-2xl p-4">
+                <p className="text-xs text-white/75 max-w-2xl leading-relaxed">
+                  {selectedPortfolio.description}
                 </p>
-
-                <div className="flex flex-wrap justify-center gap-2 pt-2">
-                  {PORTFOLIO_FILTERS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => {
-                        setPortfolioFilter(tab.id);
-                        setShowAllMobile(false);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all duration-150 active:scale-[0.97] cursor-pointer ${
-                        portfolioFilter === tab.id
-                          ? "bg-[#D4AF37] text-black border-[#D4AF37]"
-                          : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white"
-                      }`}
+                <div className="flex flex-wrap gap-2">
+                  {selectedPortfolio.metrics.map((m) => (
+                    <span
+                      key={m}
+                      className="text-[10px] font-bold uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 px-3 py-1 rounded-full"
                     >
-                      {tab.label}
-                    </button>
+                      {m}
+                    </span>
                   ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredPortfolio.map((item, idx) => (
-                  <PortfolioCard
-                    key={item.id}
-                    item={item}
-                    onSelect={(proj) => setSelectedPortfolio(proj)}
-                    className={idx >= 3 && !showAllMobile ? "hidden md:flex" : "flex"}
-                  />
-                ))}
+              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#050505]">
+                <img
+                  src={selectedPortfolio.image}
+                  alt={selectedPortfolio.name}
+                  className="w-full h-auto block"
+                />
               </div>
-
-              {filteredPortfolio.length > 3 && (
-                <div className="mt-6 text-center md:hidden">
-                  <button
-                    onClick={() => setShowAllMobile((prev) => !prev)}
-                    className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-[#D4AF37]/30 text-[#D4AF37] px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-[0.97] cursor-pointer"
-                  >
-                    {showAllMobile
-                      ? "Minimizar Projetos"
-                      : `Ver Todos os Projetos (+${filteredPortfolio.length - 3})`}
-                  </button>
-                </div>
-              )}
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
+      </BottomSheet>
 
-      {/* Lightbox Modal for Full LP Inspection */}
-      <AnimatePresence>
-        {selectedPortfolio && (
-          <div className="fixed inset-0 z-[230] flex items-center justify-center p-4 md:p-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setSelectedPortfolio(null)}
-              className="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-              className="relative w-full max-w-5xl bg-[#0A0A0A] border border-white/15 rounded-3xl overflow-hidden shadow-[0_0_90px_rgba(0,0,0,0.95)] z-10 flex flex-col max-h-[90vh]"
-            >
-              {/* Modal Top Bar */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#111]">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
-                    <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-                  </div>
-                  <div className="h-4 w-px bg-white/10 mx-1" />
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] block">
-                      {selectedPortfolio.type}
-                    </span>
-                    <h4 className="text-sm font-black text-white uppercase tracking-tight">
-                      {selectedPortfolio.name}
-                    </h4>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => {
-                      setSelectedPortfolio(null);
-                      setIsIcpModalOpen(true);
-                    }}
-                    className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#c29d2f] active:scale-[0.97] text-black font-black text-[10px] uppercase tracking-widest px-4 py-2 rounded-full transition-all duration-150 cursor-pointer"
-                  >
-                    Quero uma estrutura assim <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setSelectedPortfolio(null)}
-                    className="text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 p-2 rounded-full border border-white/10 cursor-pointer"
-                    aria-label="Fechar visualização"
-                  >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Scrollable Full LP Preview */}
-              <div className="overflow-y-auto flex-1 bg-black p-4 md:p-6 space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-[#111] border border-white/10 rounded-2xl p-4">
-                  <p className="text-xs text-white/70 max-w-2xl leading-relaxed">
-                    {selectedPortfolio.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPortfolio.metrics.map((m) => (
-                      <span
-                        key={m}
-                        className="text-[10px] font-bold uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 px-3 py-1 rounded-full"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#050505]">
-                  <img
-                    src={selectedPortfolio.image}
-                    alt={selectedPortfolio.name}
-                    className="w-full h-auto block"
-                  />
-                </div>
-              </div>
-            </motion.div>
+      {/* ICP Qualification Sheet */}
+      <BottomSheet
+        isOpen={isIcpModalOpen}
+        onClose={() => setIsIcpModalOpen(false)}
+        maxWidthClass="sm:max-w-lg"
+        zIndexClass="z-[240]"
+        ariaLabel="Aplicar para Diagnóstico"
+      >
+        <div className="p-6 sm:p-8">
+          <div className="text-center space-y-3 mb-7">
+            <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest">
+              DIAGNÓSTICO // FILTRO DE ESCALA
+            </span>
+            <h3 className="text-3xl font-black uppercase tracking-tighter text-white">
+              Aplicar para <span className="text-[#D4AF37]">Diagnóstico</span>
+            </h3>
+            <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-3.5 my-3">
+              <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-1">
+                Condição Especial Ativa:
+              </p>
+              <p className="text-white text-xs font-bold leading-snug">
+                50% OFF NO 1º MÊS + ANÁLISE GRATUITA DA CONTA &amp; FUNIL
+              </p>
+            </div>
+            <p className="text-white/45 text-xs">
+              Preencha em 20 segundos para avaliarmos o momento atual da sua operação.
+            </p>
           </div>
-        )}
-      </AnimatePresence>
 
-      {/* ICP Qualification Modal */}
-      <AnimatePresence>
-        {isIcpModalOpen && (
-          <div className="fixed inset-0 z-[220] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsIcpModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-              className="relative w-full max-w-lg bg-[#0A0A0A] border border-[#D4AF37]/25 rounded-3xl p-7 md:p-8 shadow-[0_0_60px_rgba(0,0,0,0.85)] z-10 max-h-[90vh] overflow-y-auto"
-            >
-              <button
-                onClick={() => setIsIcpModalOpen(false)}
-                className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors cursor-pointer"
-                aria-label="Fechar modal"
+          <form onSubmit={handleIcpSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
+                Sua Empresa ou @Instagram
+              </label>
+              <input
+                type="text"
+                required
+                value={icpForm.empresa}
+                onChange={(e) => setIcpForm({ ...icpForm, empresa: e.target.value })}
+                className="w-full bg-white/5 border border-white/10 rounded-xl p-3.5 text-white text-base sm:text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors"
+                placeholder="@suamarca ou Nome da Empresa"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
+                Faturamento Mensal Atual
+              </label>
+              <select
+                required
+                value={icpForm.faturamento}
+                onChange={(e) => setIcpForm({ ...icpForm, faturamento: e.target.value })}
+                className="w-full bg-[#111] border border-white/10 rounded-xl p-3.5 text-white text-base sm:text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors appearance-none"
               >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+                <option value="" disabled>
+                  Selecione a faixa...
+                </option>
+                <option value="Estruturação / Início de Operação">Em estruturação (validando oferta)</option>
+                <option value="R$ 10k a R$ 50k">R$ 10.000 a R$ 50.000 / mês</option>
+                <option value="R$ 50k a R$ 100k">R$ 50.000 a R$ 100.000 / mês</option>
+                <option value="Acima de R$ 100k">Acima de R$ 100.000 / mês</option>
+              </select>
+            </div>
 
-              <div className="text-center space-y-3 mb-7">
-                <span className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest">
-                  DIAGNÓSTICO // FILTRO DE ESCALA
-                </span>
-                <h3 className="text-3xl font-black uppercase tracking-tighter text-white">
-                  Aplicar para <span className="text-[#D4AF37]">Diagnóstico</span>
-                </h3>
-                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-3.5 my-3">
-                  <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-1">
-                    Condição Especial Ativa:
-                  </p>
-                  <p className="text-white text-xs font-bold leading-snug">
-                    50% OFF NO 1º MÊS + ANÁLISE GRATUITA DA CONTA &amp; FUNIL
-                  </p>
-                </div>
-                <p className="text-white/45 text-xs">
-                  Preencha em 20 segundos para avaliarmos o momento atual da sua operação.
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest pl-2">
+                Verba Mensal Disponível p/ Anúncios
+              </label>
+              <select
+                required
+                value={icpForm.verba}
+                onChange={(e) => setIcpForm({ ...icpForm, verba: e.target.value })}
+                className="w-full bg-[#111] border border-[#D4AF37]/30 rounded-xl p-3.5 text-white text-base sm:text-sm focus:outline-none focus:border-[#D4AF37] transition-colors appearance-none"
+              >
+                <option value="" disabled>
+                  Selecione a verba...
+                </option>
+                <option value="menos-500">Menos de R$ 500 / mês ❌</option>
+                <option value="R$ 1.000 a R$ 3.000">R$ 1.000 a R$ 3.000 / mês</option>
+                <option value="R$ 3.000 a R$ 10.000">R$ 3.000 a R$ 10.000 / mês</option>
+                <option value="Acima de R$ 10.000">Acima de R$ 10.000 / mês</option>
+              </select>
+            </div>
 
-              <form onSubmit={handleIcpSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
-                    Sua Empresa ou @Instagram
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={icpForm.empresa}
-                    onChange={(e) => setIcpForm({ ...icpForm, empresa: e.target.value })}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors"
-                    placeholder="@suamarca ou Nome da Empresa"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-white/55 uppercase tracking-widest pl-2">
-                    Faturamento Mensal Atual
-                  </label>
-                  <select
-                    required
-                    value={icpForm.faturamento}
-                    onChange={(e) => setIcpForm({ ...icpForm, faturamento: e.target.value })}
-                    className="w-full bg-[#111] border border-white/10 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/60 transition-colors appearance-none"
-                  >
-                    <option value="" disabled>
-                      Selecione a faixa...
-                    </option>
-                    <option value="Estruturação / Início de Operação">Em estruturação (validando oferta)</option>
-                    <option value="R$ 10k a R$ 50k">R$ 10.000 a R$ 50.000 / mês</option>
-                    <option value="R$ 50k a R$ 100k">R$ 50.000 a R$ 100.000 / mês</option>
-                    <option value="Acima de R$ 100k">Acima de R$ 100.000 / mês</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-[#D4AF37] uppercase tracking-widest pl-2">
-                    Verba Mensal Disponível p/ Anúncios
-                  </label>
-                  <select
-                    required
-                    value={icpForm.verba}
-                    onChange={(e) => setIcpForm({ ...icpForm, verba: e.target.value })}
-                    className="w-full bg-[#111] border border-[#D4AF37]/30 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-[#D4AF37] transition-colors appearance-none"
-                  >
-                    <option value="" disabled>
-                      Selecione a verba...
-                    </option>
-                    <option value="menos-500">Menos de R$ 500 / mês ❌</option>
-                    <option value="R$ 1.000 a R$ 3.000">R$ 1.000 a R$ 3.000 / mês</option>
-                    <option value="R$ 3.000 a R$ 10.000">R$ 3.000 a R$ 10.000 / mês</option>
-                    <option value="Acima de R$ 10.000">Acima de R$ 10.000 / mês</option>
-                  </select>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black font-black uppercase tracking-widest text-xs hover:brightness-110 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
-                >
-                  Falar com Estrategista no WhatsApp <ArrowRight className="w-4 h-4" />
-                </button>
-                {icpError && <p className="text-red-400 text-xs text-center mt-2">{icpError}</p>}
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            <button
+              type="submit"
+              className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#996515] text-black font-black uppercase tracking-widest text-xs hover:brightness-110 active:scale-[0.97] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              Falar com Estrategista no WhatsApp <ArrowRight className="w-4 h-4" />
+            </button>
+            {icpError && <p className="text-red-400 text-xs text-center mt-2">{icpError}</p>}
+          </form>
+        </div>
+      </BottomSheet>
 
       {/* Header */}
       <header className="flex justify-between items-center px-4 md:px-8 py-5 md:py-7 relative z-50 w-full max-w-7xl mx-auto">
@@ -689,30 +665,32 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          DOBRA 1: HERO SECTION (Clean spacing, zero overlap on desktop)
+          DOBRA 1: HERO SECTION (Scroll-linked dialogue with Fold 2)
          ===================================================================== */}
       <section
+        ref={heroRef}
         id="home"
-        className="relative pt-6 md:pt-14 pb-16 md:pb-24 px-4 sm:px-6 max-w-[1440px] mx-auto flex flex-col items-center justify-center min-h-[84svh]"
+        className="relative pt-4 md:pt-12 pb-6 md:pb-10 px-4 sm:px-6 max-w-[1440px] mx-auto flex flex-col items-center justify-center min-h-[80svh]"
       >
         {/* Top Authority Pill */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35 }}
-          className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full mb-6 relative z-10"
+          className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full mb-5 md:mb-6 relative z-10"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/70">
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/70 text-center">
             Tráfego Pago · Automações IA · LPs de Alta Conversão
           </span>
         </motion.div>
 
-        {/* Lead Element: Main Title */}
+        {/* Lead Element: Main Title with subtle upward scroll lift */}
         <motion.h1
           initial={{ opacity: 0, y: 12, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+          style={{ y: heroTitleY }}
           className="text-5xl sm:text-7xl md:text-8xl xl:text-[7.25rem] 2xl:text-[8.5rem] font-black tracking-tighter uppercase text-center leading-[0.88] text-white drop-shadow-[0_0_50px_rgba(255,255,255,0.08)] relative z-10 max-w-4xl mx-auto"
         >
           ORGANIZAÇÃO <br />
@@ -724,31 +702,35 @@ export default function App() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-6 md:mt-8 flex flex-col items-center gap-6 relative z-10 max-w-xl text-center px-4"
+          className="mt-5 md:mt-8 flex flex-col items-center gap-5 md:gap-6 relative z-10 max-w-xl text-center px-2 sm:px-4"
         >
           <p className="text-white/65 text-sm md:text-base leading-relaxed">
             Unimos aquisição paga baseada em dados, Landing Pages engenheiradas para converter e agentes de IA no WhatsApp para transformar cliques em lucro previsível.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
             <button
+              type="button"
               onClick={() => setIsIcpModalOpen(true)}
               className="w-full sm:w-auto justify-center bg-white text-black px-7 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-gray-200 active:scale-[0.97] transition-all duration-150 shadow-[0_0_30px_rgba(255,255,255,0.15)] cursor-pointer"
             >
               Solicitar Diagnóstico <ArrowRight className="w-4 h-4" />
             </button>
-            <a
-              href="#portfolio"
-              className="w-full sm:w-auto justify-center bg-white/[0.05] border border-white/15 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:border-[#D4AF37]/40 active:scale-[0.97] transition-all duration-150 flex items-center gap-2"
+            <button
+              type="button"
+              onClick={() => setIsPortfolioModalOpen(true)}
+              className="w-full sm:w-auto justify-center bg-white/[0.05] border border-white/15 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:border-[#D4AF37]/40 active:scale-[0.97] transition-all duration-150 flex items-center gap-2 cursor-pointer"
             >
-              Ver LPs & Projetos <Eye className="w-4 h-4 text-[#D4AF37]" />
-            </a>
+              Ver LPs &amp; Projetos <Eye className="w-4 h-4 text-[#D4AF37]" />
+            </button>
           </div>
         </motion.div>
 
-        {/* Desktop Floating Cards — Positioned cleanly on outer rails (xl+) with zero title overlap */}
-        {/* Left Rail */}
-        <div className="w-full max-w-md xl:max-w-none mt-10 xl:mt-0 grid grid-cols-1 sm:grid-cols-2 xl:block gap-4 relative z-20">
+        {/* Desktop Floating Cards — Glide gently upward on scroll as Fold 2 enters */}
+        <motion.div
+          style={{ y: heroRailY, opacity: heroRailOpacity }}
+          className="w-full max-w-md xl:max-w-none mt-8 xl:mt-0 grid grid-cols-1 sm:grid-cols-2 xl:block gap-3.5 relative z-20"
+        >
           {/* Top Left Card: Portfolio Popup Trigger */}
           <motion.button
             type="button"
@@ -756,7 +738,7 @@ export default function App() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-250px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-2.5 shadow-2xl hover:border-[#D4AF37]/50 active:scale-[0.98] transition-all duration-150 group cursor-pointer text-left"
+            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-250px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-2.5 shadow-2xl hover:border-[#D4AF37]/50 active:scale-[0.97] transition-all duration-150 group cursor-pointer text-left"
           >
             <div className="flex justify-between items-center bg-[#121212] px-3 py-2.5 rounded-xl border border-white/5 group-hover:border-[#D4AF37]/20 transition-colors w-full">
               <span className="text-[10px] uppercase text-white/60 tracking-widest font-bold">
@@ -766,7 +748,7 @@ export default function App() {
             </div>
             <div className="bg-white/[0.04] px-3 py-2.5 rounded-xl border border-white/10 flex items-center gap-2.5">
               <Layers className="w-4 h-4 text-[#D4AF37] shrink-0" />
-              <span className="text-xs font-semibold text-white/80">8+ LPs & SaaS ao Vivo</span>
+              <span className="text-xs font-semibold text-white/80">8+ LPs &amp; SaaS ao Vivo</span>
             </div>
           </motion.button>
 
@@ -797,14 +779,15 @@ export default function App() {
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Right Rail: Stats + Marquee */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          className="flex xl:absolute xl:right-4 2xl:right-10 xl:top-[16%] flex-col gap-3.5 z-20 w-full max-w-md xl:w-64 mt-4 xl:mt-0"
+          style={{ y: heroRailY, opacity: heroRailOpacity }}
+          className="flex xl:absolute xl:right-4 2xl:right-10 xl:top-[16%] flex-col gap-3.5 z-20 w-full max-w-md xl:w-64 mt-3.5 xl:mt-0"
         >
           <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/90 p-5 backdrop-blur-xl shadow-2xl">
             <div className="relative z-10">
@@ -822,7 +805,7 @@ export default function App() {
 
               <div className="space-y-1.5 mb-4">
                 <div className="flex justify-between text-[10px] font-bold">
-                  <span className="text-white/50 uppercase tracking-widest">Retenção & ROI</span>
+                  <span className="text-white/50 uppercase tracking-widest">Retenção &amp; ROI</span>
                   <span className="text-[#D4AF37]">98%</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
@@ -854,7 +837,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A]/90 py-3.5 backdrop-blur-xl">
+          <div className="marquee-wrap relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A]/90 py-3.5 backdrop-blur-xl">
             <h3 className="mb-2.5 px-4 text-[9px] font-bold text-white/40 uppercase tracking-widest text-center">
               Operações Transformadas
             </h3>
@@ -880,12 +863,12 @@ export default function App() {
           </div>
         </motion.div>
 
-        {/* Decoration: Stack Pills */}
+        {/* Decoration: Stack Pills feeding into the Fold 2 Neural Conduit */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, delay: 0.25 }}
-          className="mt-12 md:mt-14 flex flex-wrap justify-center gap-2.5 max-w-2xl px-4 relative z-10"
+          className="mt-8 md:mt-12 flex flex-wrap justify-center gap-2 max-w-2xl px-2 relative z-10"
         >
           {[
             "Meta Ads",
@@ -898,7 +881,7 @@ export default function App() {
           ].map((tech) => (
             <div
               key={tech}
-              className="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-[11px] text-white/55 flex items-center gap-2 hover:border-white/25 hover:text-white/80 transition-colors uppercase tracking-wider cursor-default"
+              className="px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-[10px] sm:text-[11px] text-white/55 flex items-center gap-1.5 hover:border-white/25 hover:text-white/80 transition-colors uppercase tracking-wider cursor-default"
             >
               <div className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/60" /> {tech}
             </div>
@@ -907,279 +890,9 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          DOBRA 2: NOSSO ECOSSISTEMA (Static Bento Grid — No Flipping Cards)
+          DOBRA 2: NOSSO ECOSSISTEMA (Scroll-linked Bridge + Interactive Pillars)
          ===================================================================== */}
-      <section id="services" className="py-20 md:py-24 px-6 relative max-w-6xl mx-auto border-t border-white/5">
-        <div className="text-center mb-14 space-y-3.5">
-          <div className="inline-flex items-center gap-2 bg-[#D4AF37]/10 px-4 py-1.5 rounded-full border border-[#D4AF37]/25">
-            <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-black">
-              Arquitetura Completa de Crescimento
-            </span>
-          </div>
-          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-            Nosso <span className="text-[#D4AF37]">Ecossistema</span>
-          </h2>
-          <p className="text-white/45 text-xs md:text-sm max-w-2xl mx-auto leading-relaxed">
-            Tráfego sozinho não faz milagre se a página é lenta ou se o comercial demora para responder. Atuamos nas 3 pontas que determinam o lucro da sua operação.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Pillar 1: Escala Criativa */}
-          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-            <div className="relative z-10 space-y-6">
-              {/* Top header */}
-              <div className="flex items-center justify-between">
-                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
-                  <BarChart3 className="w-5 h-5 text-[#D4AF37]" />
-                </div>
-                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
-                  Pilar 01 · Aquisição
-                </span>
-              </div>
-
-              {/* Visual Dashboard Mockup */}
-              <div className="rounded-2xl bg-[#050505] border border-white/10 p-4 space-y-3">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="text-white/40 uppercase tracking-widest font-bold">Curva de Escala & ROAS</span>
-                  <span className="text-emerald-400 font-black">+240% ROI</span>
-                </div>
-                <div className="h-24 relative flex items-end pt-4 border-b border-white/10">
-                  <svg className="w-full h-full overflow-visible" viewBox="0 0 200 70" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.3" />
-                        <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0,62 Q40,55 75,38 T145,20 T200,6 L200,70 L0,70 Z"
-                      fill="url(#goldArea)"
-                    />
-                    <path
-                      d="M0,62 Q40,55 75,38 T145,20 T200,6"
-                      fill="none"
-                      stroke="#D4AF37"
-                      strokeWidth="2.5"
-                    />
-                    <circle cx="75" cy="38" r="3.5" fill="#D4AF37" />
-                    <circle cx="145" cy="20" r="3.5" fill="#D4AF37" />
-                    <circle cx="200" cy="6" r="4" fill="#ffffff" />
-                  </svg>
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
-                    <span className="text-white/40">Meta Ads</span>
-                    <span className="text-white font-bold">Testes &amp; Escala</span>
-                  </div>
-                  <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
-                    <span className="text-white/40">Google Ads</span>
-                    <span className="text-[#D4AF37] font-bold">Alta Intenção</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Title & Description */}
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
-                  Aquisição &amp; Lucro Previsível
-                </p>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-                  Escala Criativa
-                </h3>
-                <p className="text-xs text-white/55 leading-relaxed">
-                  Gestão científica de tráfego em Meta Ads e Google Ads focada em CAC saudável e lucro líquido no caixa, não em métricas de vaidade.
-                </p>
-              </div>
-
-              {/* Visible Deliverables List */}
-              <ul className="space-y-2.5 pt-1 border-t border-white/5">
-                {[
-                  "Campanhas Full-Funnel (Pesquisa, Meta & Remarketing)",
-                  "Traqueamento Avançado (API de Conversões & GTM)",
-                  "Otimização Diária de Criativos, Lances e CAC",
-                  "Relatórios de Lucro e Previsibilidade em Tempo Real",
-                ].map((feat) => (
-                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              onClick={() => setIsIcpModalOpen(true)}
-              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
-            >
-              <span>Escalar Aquisição</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Pillar 2: Automações com IA */}
-          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-            <div className="relative z-10 space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-[#D4AF37]" />
-                </div>
-                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
-                  Pilar 02 · Velocidade
-                </span>
-              </div>
-
-              {/* Visual Workflow Mockup */}
-              <div className="rounded-2xl bg-[#050505] border border-white/10 p-3.5 space-y-2">
-                <div className="bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Zap className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span className="text-[11px] font-semibold text-white/80">1. Lead entra pela LP / Anúncio</span>
-                  </div>
-                  <span className="text-[9px] font-bold text-white/40">0.0s</span>
-                </div>
-                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/25 rounded-xl px-3 py-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Bot className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span className="text-[11px] font-bold text-[#D4AF37]">2. IA Qualifica & Tira Dúvidas</span>
-                  </div>
-                  <span className="text-[9px] font-black text-[#D4AF37]">6s · 24/7</span>
-                </div>
-                <div className="bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Database className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-[11px] font-semibold text-white/80">3. Reunião / Venda no CRM</span>
-                  </div>
-                  <span className="text-[9px] font-bold text-emerald-400">Sync</span>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
-                  Eficiência Comercial 24/7
-                </p>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-                  Automações & CRM com IA
-                </h3>
-                <p className="text-xs text-white/55 leading-relaxed">
-                  Nenhum lead esfria esperando atendimento humano. Construímos agentes no WhatsApp com a voz da sua marca que qualificam e agendam no ato.
-                </p>
-              </div>
-
-              <ul className="space-y-2.5 pt-1 border-t border-white/5">
-                {[
-                  "Agentes de IA no WhatsApp Treinados no seu Negócio",
-                  "Qualificação Automática de Perfil e Orçamento (ICP)",
-                  "Follow-up Automático de Leads Inativos & No-Show",
-                  "Integração Completa via n8n, Evolution API & CRM",
-                ].map((feat) => (
-                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              onClick={() => setIsIcpModalOpen(true)}
-              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
-            >
-              <span>Automatizar Atendimento</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Pillar 3: Web Design & SEO */}
-          <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-            <div className="relative z-10 space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="h-11 w-11 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
-                  <Layers className="w-5 h-5 text-[#D4AF37]" />
-                </div>
-                <span className="text-[10px] font-black uppercase tracking-widest bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/20 px-3 py-1 rounded-full">
-                  Pilar 03 · Conversão
-                </span>
-              </div>
-
-              {/* Visual Conversion Comparison Mockup */}
-              <div className="rounded-2xl bg-[#050505] border border-white/10 p-4 space-y-3">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="text-white/40 uppercase tracking-widest font-bold">Performance de Página</span>
-                  <span className="text-[#D4AF37] font-black">99/100 Speed</span>
-                </div>
-                <div className="space-y-2.5 pt-1">
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[10px]">
-                      <span className="text-white/40">LP Comum do Mercado</span>
-                      <span className="text-white/40 font-bold">8% a 11% Conv.</span>
-                    </div>
-                    <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                      <div className="h-full w-[28%] bg-white/20 rounded-full" />
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[10px]">
-                      <span className="text-white font-bold">LP Engenharia Tríade</span>
-                      <span className="text-[#D4AF37] font-black">28% a 38% Conv.</span>
-                    </div>
-                    <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                      <div className="h-full w-[88%] bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] rounded-full shadow-[0_0_12px_#D4AF37]" />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between pt-1 text-[10px] text-white/50 border-t border-white/5">
-                  <span className="flex items-center gap-1">
-                    <Search className="w-3 h-3 text-[#D4AF37]" /> SEO & Google Meu Negócio
-                  </span>
-                  <span className="text-white/80 font-bold">Incluso</span>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
-                  Conversão & Autoridade
-                </p>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-                  Web Design & SEO Local
-                </h3>
-                <p className="text-xs text-white/55 leading-relaxed">
-                  Desenvolvemos Landing Pages e sistemas sob medida que carregam em menos de 1 segundo, transmitem autoridade imediata e dobram o aproveitamento dos cliques.
-                </p>
-              </div>
-
-              <ul className="space-y-2.5 pt-1 border-t border-white/5">
-                {[
-                  "Landing Pages de Alta Conversão (React / Next.js)",
-                  "Copywriting Persuasivo & Arquitetura de Retenção",
-                  "Experiência Mobile-First com Fluidez Nativa",
-                  "Otimização SEO & Google Meu Negócio para Busca Local",
-                ].map((feat) => (
-                  <li key={feat} className="flex items-center gap-2.5 text-xs text-white/75">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <a
-              href="#portfolio"
-              className="relative z-10 mt-7 w-full py-3.5 px-4 rounded-xl bg-white/[0.04] hover:bg-[#D4AF37] text-white hover:text-black border border-white/10 hover:border-[#D4AF37] font-black text-[10px] uppercase tracking-widest transition-all duration-150 active:scale-[0.98] flex items-center justify-between cursor-pointer"
-            >
-              <span>Ver LPs Construídas</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </section>
+      <EcosystemSection onDiagnosticClick={() => setIsIcpModalOpen(true)} />
 
       {/* =====================================================================
           DOBRA 3: VITRINE REAL DE ENTREGAS / PORTFÓLIO DE LPS & SAAS
@@ -1201,24 +914,35 @@ export default function App() {
             </p>
           </div>
 
-          {/* Filter Tabs */}
+          {/* Filter Tabs with Spring Pill */}
           <div className="flex flex-wrap gap-2">
-            {PORTFOLIO_FILTERS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setPortfolioFilter(tab.id);
-                  setShowAllMobile(false);
-                }}
-                className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all duration-150 active:scale-[0.97] cursor-pointer ${
-                  portfolioFilter === tab.id
-                    ? "bg-[#D4AF37] text-black border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
-                    : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white hover:border-white/25"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {PORTFOLIO_FILTERS.map((tab) => {
+              const isSelected = portfolioFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setPortfolioFilter(tab.id);
+                    setShowAllMobile(false);
+                  }}
+                  className={`relative px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-colors duration-150 active:scale-[0.97] cursor-pointer ${
+                    isSelected
+                      ? "text-black border-[#D4AF37]"
+                      : "bg-white/[0.03] text-white/50 border-white/10 hover:text-white hover:border-white/25"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="portfolio-section-tab-pill"
+                      transition={{ type: "spring", duration: 0.35, bounce: 0.14 }}
+                      className="absolute inset-0 rounded-full bg-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -1445,7 +1169,7 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 py-8 px-6 text-center text-[11px] text-white/35">
+      <footer className="border-t border-white/5 pt-8 pb-24 md:pb-8 px-6 text-center text-[11px] text-white/35">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <img src={TRIADE_LOGO} alt="Tríade Studio" className="w-6 h-6 object-contain opacity-70" />
@@ -1456,6 +1180,36 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      {/* Mobile-First Thumb-Zone Floating Action Dock */}
+      <motion.div
+        initial={false}
+        animate={{
+          y: showMobileDock ? 0 : 96,
+          opacity: showMobileDock ? 1 : 0,
+        }}
+        transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+        className="md:hidden fixed bottom-0 inset-x-0 z-[100] px-4 safe-bottom pointer-events-none"
+      >
+        <div className="pointer-events-auto mx-auto max-w-sm rounded-full bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/15 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.85)] flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setIsPortfolioModalOpen(true)}
+            className="flex-1 py-3 px-4 rounded-full bg-white/[0.05] active:scale-[0.97] text-white/85 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-transform duration-150 cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>Portfólio</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsIcpModalOpen(true)}
+            className="flex-[1.3] py-3 px-4 rounded-full bg-[#D4AF37] active:scale-[0.97] text-black text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-transform duration-150 cursor-pointer"
+          >
+            <span>Diagnóstico</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </motion.div>
     </div>
   );
 }
