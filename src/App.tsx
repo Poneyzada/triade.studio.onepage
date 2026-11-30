@@ -926,7 +926,7 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Pillar 1: Performance Agressiva */}
+          {/* Pillar 1: Escala Criativa */}
           <div className="group relative rounded-3xl bg-gradient-to-b from-[#0C0C0C] to-[#070707] border border-white/10 hover:border-[#D4AF37]/35 transition-colors duration-200 p-7 flex flex-col justify-between overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-[#D4AF37]/[0.06] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
@@ -973,7 +973,7 @@ export default function App() {
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
                     <span className="text-white/40">Meta Ads</span>
-                    <span className="text-white font-bold">Escala Criativa</span>
+                    <span className="text-white font-bold">Testes &amp; Escala</span>
                   </div>
                   <div className="bg-white/[0.03] rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[10px]">
                     <span className="text-white/40">Google Ads</span>
@@ -985,10 +985,10 @@ export default function App() {
               {/* Title & Description */}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] mb-1">
-                  Escala & Lucro Diário
+                  Aquisição &amp; Lucro Previsível
                 </p>
                 <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-                  Performance Agressiva
+                  Escala Criativa
                 </h3>
                 <p className="text-xs text-white/55 leading-relaxed">
                   Gestão científica de tráfego em Meta Ads e Google Ads focada em CAC saudável e lucro líquido no caixa, não em métricas de vaidade.
