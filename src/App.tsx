@@ -309,6 +309,7 @@ export default function App() {
   const [portfolioFilter, setPortfolioFilter] = useState<"all" | "lp" | "high-ticket" | "saas">("all");
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [showMobileDock, setShowMobileDock] = useState(false);
+  const [selectedEcoPillar, setSelectedEcoPillar] = useState<number | null>(null);
   const [icpForm, setIcpForm] = useState({ empresa: "", faturamento: "", verba: "" });
   const [icpError, setIcpError] = useState("");
 
@@ -332,9 +333,9 @@ export default function App() {
   });
   const heroPhotoScale = useTransform(heroScroll, [0, 1], [1, 1.08]);
   const heroPhotoOpacity = useTransform(heroScroll, [0, 0.85], [0.36, 0.06]);
-  const heroTitleY = useTransform(heroScroll, [0, 1], [0, -24]);
-  const heroRailY = useTransform(heroScroll, [0, 1], [0, -34]);
-  const heroRailOpacity = useTransform(heroScroll, [0, 0.8], [1, 0.25]);
+  const heroStageScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
+  const heroStageOpacity = useTransform(heroScroll, [0, 0.9], [1, 0.32]);
+  const heroStageY = useTransform(heroScroll, [0, 1], [0, 28]);
 
   const filteredPortfolio =
     portfolioFilter === "all"
@@ -665,234 +666,243 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          DOBRA 1: HERO SECTION (Scroll-linked dialogue with Fold 2)
+          DOBRA 1: HERO SECTION (True 3-Column Architectural Grid — Zero Overlap)
          ===================================================================== */}
       <section
         ref={heroRef}
         id="home"
-        className="relative pt-4 md:pt-12 pb-6 md:pb-10 px-4 sm:px-6 max-w-[1440px] mx-auto flex flex-col items-center justify-center min-h-[80svh]"
+        className="relative pt-4 md:pt-10 pb-14 md:pb-20 px-4 sm:px-6 max-w-[1420px] mx-auto flex flex-col justify-center min-h-[82svh]"
       >
-        {/* Top Authority Pill */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.35 }}
-          className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full mb-5 md:mb-6 relative z-10"
+          style={{
+            scale: heroStageScale,
+            opacity: heroStageOpacity,
+            y: heroStageY,
+          }}
+          className="w-full grid grid-cols-1 xl:grid-cols-[232px_minmax(0,1fr)_252px] items-center gap-6 xl:gap-5 origin-top"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/70 text-center">
-            Tráfego Pago · Automações IA · LPs de Alta Conversão
-          </span>
-        </motion.div>
-
-        {/* Lead Element: Main Title with subtle upward scroll lift */}
-        <motion.h1
-          initial={{ opacity: 0, y: 12, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-          style={{ y: heroTitleY }}
-          className="text-5xl sm:text-7xl md:text-8xl xl:text-[7.25rem] 2xl:text-[8.5rem] font-black tracking-tighter uppercase text-center leading-[0.88] text-white drop-shadow-[0_0_50px_rgba(255,255,255,0.08)] relative z-10 max-w-4xl mx-auto"
-        >
-          ORGANIZAÇÃO <br />
-          DA <span className="text-[#D4AF37]">ROI</span>
-        </motion.h1>
-
-        {/* Support Element: Subtitle & CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-5 md:mt-8 flex flex-col items-center gap-5 md:gap-6 relative z-10 max-w-xl text-center px-2 sm:px-4"
-        >
-          <p className="text-white/65 text-sm md:text-base leading-relaxed">
-            Unimos aquisição paga baseada em dados, Landing Pages engenheiradas para converter e agentes de IA no WhatsApp para transformar cliques em lucro previsível.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setIsIcpModalOpen(true)}
-              className="w-full sm:w-auto justify-center bg-white text-black px-7 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-gray-200 active:scale-[0.97] transition-all duration-150 shadow-[0_0_30px_rgba(255,255,255,0.15)] cursor-pointer"
+          {/* CENTER COLUMN (Order 1 on Mobile/Tablet, Order 2 on xl Desktop) */}
+          <div className="order-1 xl:order-2 flex flex-col items-center text-center min-w-0">
+            {/* Top Authority Pill */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.35 }}
+              className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full mb-5 relative z-10"
             >
-              Solicitar Diagnóstico <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/70">
+                Tráfego Pago · Automações IA · LPs de Alta Conversão
+              </span>
+            </motion.div>
+
+            {/* Lead Element: Main Title with fluid clamp() so it never collides */}
+            <motion.h1
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+              className="text-[clamp(2.75rem,7vw,5.75rem)] xl:text-[clamp(3.75rem,5.1vw,5.9rem)] font-black tracking-[-0.04em] uppercase text-center leading-[0.88] text-white drop-shadow-[0_0_50px_rgba(255,255,255,0.08)] relative z-10 w-full"
+            >
+              ORGANIZAÇÃO <br />
+              DA <span className="text-[#D4AF37]">ROI</span>
+            </motion.h1>
+
+            {/* Support Element: Subtitle & CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
+              className="mt-5 md:mt-7 flex flex-col items-center gap-5 md:gap-6 relative z-10 max-w-xl px-2"
+            >
+              <p className="text-white/65 text-sm md:text-base leading-relaxed">
+                Unimos aquisição paga baseada em dados, Landing Pages engenheiradas para converter e agentes de IA no WhatsApp para transformar cliques em lucro previsível.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsIcpModalOpen(true)}
+                  className="w-full sm:w-auto justify-center bg-white text-black px-7 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:bg-gray-200 active:scale-[0.97] transition-all duration-150 shadow-[0_0_30px_rgba(255,255,255,0.15)] cursor-pointer"
+                >
+                  Solicitar Diagnóstico <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPortfolioModalOpen(true)}
+                  className="w-full sm:w-auto justify-center bg-white/[0.05] border border-white/15 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:border-[#D4AF37]/40 active:scale-[0.97] transition-all duration-150 flex items-center gap-2 cursor-pointer"
+                >
+                  Ver LPs &amp; Projetos <Eye className="w-4 h-4 text-[#D4AF37]" />
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Interactive Bridge Pills: Clicking any jumps to Fold 2 and opens that exact module */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.45, delay: 0.22 }}
+              className="mt-7 md:mt-9 flex flex-wrap justify-center gap-2 max-w-2xl relative z-10"
+            >
+              {[
+                { label: "01 · Escala Criativa (Meta & Google)", pillar: 0 },
+                { label: "02 · Agentes CRM IA (Resposta 6s)", pillar: 1 },
+                { label: "03 · LPs High-Speed & SEO Local", pillar: 2 },
+              ].map((item) => (
+                <a
+                  key={item.label}
+                  href="#services"
+                  onClick={() => setSelectedEcoPillar(item.pillar)}
+                  className="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] sm:text-[11px] text-white/65 flex items-center gap-2 hover:border-[#D4AF37]/50 hover:text-white active:scale-[0.97] transition-all duration-150 uppercase tracking-wider font-bold cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />
+                  {item.label}
+                </a>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* LEFT RAIL (Order 2 on Mobile/Tablet, Order 1 on xl Desktop) */}
+          <div className="order-2 xl:order-1 w-full max-w-md xl:max-w-none mx-auto grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-col gap-3.5 relative z-20">
+            {/* Top Left Card: Portfolio Popup Trigger */}
+            <motion.button
               type="button"
               onClick={() => setIsPortfolioModalOpen(true)}
-              className="w-full sm:w-auto justify-center bg-white/[0.05] border border-white/15 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:border-[#D4AF37]/40 active:scale-[0.97] transition-all duration-150 flex items-center gap-2 cursor-pointer"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.14, ease: [0.23, 1, 0.32, 1] }}
+              className="flex bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full flex-col gap-2.5 shadow-2xl hover:border-[#D4AF37]/50 active:scale-[0.97] transition-all duration-150 group cursor-pointer text-left"
             >
-              Ver LPs &amp; Projetos <Eye className="w-4 h-4 text-[#D4AF37]" />
-            </button>
+              <div className="flex justify-between items-center bg-[#121212] px-3 py-2.5 rounded-xl border border-white/5 group-hover:border-[#D4AF37]/20 transition-colors w-full">
+                <span className="text-[10px] uppercase text-white/60 tracking-widest font-bold">
+                  Explorar Portfólio
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 transition-transform" />
+              </div>
+              <div className="bg-white/[0.04] px-3 py-2.5 rounded-xl border border-white/10 flex items-center gap-2.5">
+                <Layers className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                <span className="text-xs font-semibold text-white/80">8+ LPs &amp; SaaS ao Vivo</span>
+              </div>
+            </motion.button>
+
+            {/* Bottom Left Card: Aquisição */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              className="flex bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full flex-col gap-3 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-[#D4AF37]" />
+                  <span className="text-[11px] font-bold text-white/60 uppercase tracking-widest">Aquisição</span>
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  Ativa
+                </span>
+              </div>
+              <div className="space-y-2">
+                <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs flex justify-between items-center text-white/80">
+                  <span>Google Ads Search</span>
+                  <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
+                </div>
+                <div className="bg-[#D4AF37]/10 rounded-lg px-3 py-2 text-xs flex justify-between items-center border border-[#D4AF37]/25">
+                  <span className="text-[#D4AF37] font-semibold">Meta Ads Scale</span>
+                  <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
 
-        {/* Desktop Floating Cards — Glide gently upward on scroll as Fold 2 enters */}
-        <motion.div
-          style={{ y: heroRailY, opacity: heroRailOpacity }}
-          className="w-full max-w-md xl:max-w-none mt-8 xl:mt-0 grid grid-cols-1 sm:grid-cols-2 xl:block gap-3.5 relative z-20"
-        >
-          {/* Top Left Card: Portfolio Popup Trigger */}
-          <motion.button
-            type="button"
-            onClick={() => setIsPortfolioModalOpen(true)}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-250px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-2.5 shadow-2xl hover:border-[#D4AF37]/50 active:scale-[0.97] transition-all duration-150 group cursor-pointer text-left"
-          >
-            <div className="flex justify-between items-center bg-[#121212] px-3 py-2.5 rounded-xl border border-white/5 group-hover:border-[#D4AF37]/20 transition-colors w-full">
-              <span className="text-[10px] uppercase text-white/60 tracking-widest font-bold">
-                Explorar Portfólio
-              </span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#D4AF37] group-hover:translate-x-0.5 transition-transform" />
-            </div>
-            <div className="bg-white/[0.04] px-3 py-2.5 rounded-xl border border-white/10 flex items-center gap-2.5">
-              <Layers className="w-4 h-4 text-[#D4AF37] shrink-0" />
-              <span className="text-xs font-semibold text-white/80">8+ LPs &amp; SaaS ao Vivo</span>
-            </div>
-          </motion.button>
-
-          {/* Bottom Left Card: Aquisição */}
+          {/* RIGHT RAIL (Order 3 on all viewports) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="flex xl:absolute xl:left-4 2xl:left-10 xl:top-[-85px] bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 p-4 rounded-2xl w-full xl:w-60 flex-col gap-3 shadow-2xl"
+            transition={{ duration: 0.45, delay: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="order-3 flex flex-col gap-3.5 z-20 w-full max-w-md xl:max-w-none mx-auto"
           >
-            <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-              <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-[#D4AF37]" />
-                <span className="text-[11px] font-bold text-white/60 uppercase tracking-widest">Aquisição</span>
+            <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/90 p-5 backdrop-blur-xl shadow-2xl">
+              <div className="relative z-10">
+                <div className="flex items-center gap-3.5 mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25">
+                    <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-black tracking-tight text-white leading-none mb-1">15+</div>
+                    <div className="text-[9px] text-white/50 uppercase tracking-widest font-bold">
+                      Ecossistemas Entregues
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 mb-4">
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span className="text-white/50 uppercase tracking-widest">Retenção &amp; ROI</span>
+                    <span className="text-[#D4AF37]">98%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                    <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#D4AF37] to-white" />
+                  </div>
+                </div>
+
+                <div className="h-px w-full bg-white/10 mb-4" />
+
+                <div className="grid grid-cols-3 gap-1 text-center">
+                  <StatItem value="7.4x" label="ROAS Médio" />
+                  <StatItem value="24/7" label="IA Ativa" />
+                  <StatItem value="<1.2s" label="Load LP" />
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] font-bold tracking-widest text-white/70">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500" />
+                    </span>
+                    OPERAÇÃO ATIVA
+                  </div>
+                  <div className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/10 px-2.5 py-1 text-[9px] font-bold tracking-widest text-[#D4AF37]">
+                    <Crown className="w-3 h-3" />
+                    HIGH-TICKET
+                  </div>
+                </div>
               </div>
-              <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                Ativa
-              </span>
             </div>
-            <div className="space-y-2">
-              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs flex justify-between items-center text-white/80">
-                <span>Google Ads Search</span>
-                <CheckCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
-              </div>
-              <div className="bg-[#D4AF37]/10 rounded-lg px-3 py-2 text-xs flex justify-between items-center border border-[#D4AF37]/25">
-                <span className="text-[#D4AF37] font-semibold">Meta Ads Scale</span>
-                <Zap className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]" />
+
+            <div className="marquee-wrap relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A]/90 py-3.5 backdrop-blur-xl">
+              <h3 className="mb-2.5 px-4 text-[9px] font-bold text-white/40 uppercase tracking-widest text-center">
+                Operações Transformadas
+              </h3>
+              <div
+                className="relative flex overflow-hidden w-full"
+                style={{
+                  maskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
+                  WebkitMaskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
+                }}
+              >
+                <div className="animate-marquee flex gap-6 whitespace-nowrap px-4 w-max">
+                  {[...BRANDS, ...BRANDS, ...BRANDS].map((brand, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity cursor-default"
+                    >
+                      <brand.icon className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      <span className="text-xs font-bold text-white tracking-tight">{brand.name}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </motion.div>
         </motion.div>
-
-        {/* Right Rail: Stats + Marquee */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
-          style={{ y: heroRailY, opacity: heroRailOpacity }}
-          className="flex xl:absolute xl:right-4 2xl:right-10 xl:top-[16%] flex-col gap-3.5 z-20 w-full max-w-md xl:w-64 mt-3.5 xl:mt-0"
-        >
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0A]/90 p-5 backdrop-blur-xl shadow-2xl">
-            <div className="relative z-10">
-              <div className="flex items-center gap-3.5 mb-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/25">
-                  <TrendingUp className="h-5 w-5 text-[#D4AF37]" />
-                </div>
-                <div>
-                  <div className="text-2xl font-black tracking-tight text-white leading-none mb-1">15+</div>
-                  <div className="text-[9px] text-white/50 uppercase tracking-widest font-bold">
-                    Ecossistemas Entregues
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 mb-4">
-                <div className="flex justify-between text-[10px] font-bold">
-                  <span className="text-white/50 uppercase tracking-widest">Retenção &amp; ROI</span>
-                  <span className="text-[#D4AF37]">98%</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
-                  <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#D4AF37] to-white" />
-                </div>
-              </div>
-
-              <div className="h-px w-full bg-white/10 mb-4" />
-
-              <div className="grid grid-cols-3 gap-1 text-center">
-                <StatItem value="7.4x" label="ROAS Médio" />
-                <StatItem value="24/7" label="IA Ativa" />
-                <StatItem value="<1.2s" label="Load LP" />
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] font-bold tracking-widest text-white/70">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500" />
-                  </span>
-                  OPERAÇÃO ATIVA
-                </div>
-                <div className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/10 px-2.5 py-1 text-[9px] font-bold tracking-widest text-[#D4AF37]">
-                  <Crown className="w-3 h-3" />
-                  HIGH-TICKET
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="marquee-wrap relative overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0A]/90 py-3.5 backdrop-blur-xl">
-            <h3 className="mb-2.5 px-4 text-[9px] font-bold text-white/40 uppercase tracking-widest text-center">
-              Operações Transformadas
-            </h3>
-            <div
-              className="relative flex overflow-hidden w-full"
-              style={{
-                maskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-                WebkitMaskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-              }}
-            >
-              <div className="animate-marquee flex gap-6 whitespace-nowrap px-4 w-max">
-                {[...BRANDS, ...BRANDS, ...BRANDS].map((brand, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity cursor-default"
-                  >
-                    <brand.icon className="h-3.5 w-3.5 text-[#D4AF37]" />
-                    <span className="text-xs font-bold text-white tracking-tight">{brand.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Decoration: Stack Pills feeding into the Fold 2 Neural Conduit */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, delay: 0.25 }}
-          className="mt-8 md:mt-12 flex flex-wrap justify-center gap-2 max-w-2xl px-2 relative z-10"
-        >
-          {[
-            "Meta Ads",
-            "Google Ads",
-            "Landing Pages High-Speed",
-            "React & Next.js",
-            "Agentes CRM IA",
-            "n8n Workflows",
-            "SEO Local",
-          ].map((tech) => (
-            <div
-              key={tech}
-              className="px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-[10px] sm:text-[11px] text-white/55 flex items-center gap-1.5 hover:border-white/25 hover:text-white/80 transition-colors uppercase tracking-wider cursor-default"
-            >
-              <div className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/60" /> {tech}
-            </div>
-          ))}
-        </motion.div>
       </section>
 
       {/* =====================================================================
-          DOBRA 2: NOSSO ECOSSISTEMA (Scroll-linked Bridge + Interactive Pillars)
+          DOBRA 2: NOSSO ECOSSISTEMA (Velocity Seam + Interactive Command Stage)
          ===================================================================== */}
-      <EcosystemSection onDiagnosticClick={() => setIsIcpModalOpen(true)} />
+      <EcosystemSection
+        onDiagnosticClick={() => setIsIcpModalOpen(true)}
+        activePillarExternal={selectedEcoPillar}
+      />
 
       {/* =====================================================================
           DOBRA 3: VITRINE REAL DE ENTREGAS / PORTFÓLIO DE LPS & SAAS
