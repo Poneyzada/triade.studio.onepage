@@ -237,7 +237,7 @@ export function PromoOfferBanner({ onPromoClick }: { onPromoClick?: () => void }
             50% OFF <span className="text-[#D4AF37]">NO 1º MÊS</span>
           </h3>
           <p className="max-w-lg text-xs font-bold uppercase tracking-widest text-white/60 leading-relaxed">
-            + Análise Completa da Conta de Anúncios &amp; Funil <span className="text-[#D4AF37]">GRATUITA</span> <br />
+            + Análise <span className="text-[#D4AF37]">Gratuita</span> da Conta de Anúncios &amp; Funil <br />
             <span className="text-[10px] normal-case font-normal text-white/40 mt-1.5 block">
               Válido para empresas aprovadas no Filtro de Escala (honorários normais a partir do 2º mês)
             </span>

@@ -577,7 +577,7 @@ export default function App() {
                     Condição Especial Ativa:
                   </p>
                   <p className="text-white text-xs font-bold leading-snug">
-                    50% OFF NO 1º MÊS + ANÁLISE COMPLETA DA CONTA GRATUITA
+                    50% OFF NO 1º MÊS + ANÁLISE GRATUITA DA CONTA &amp; FUNIL
                   </p>
                 </div>
                 <p className="text-white/45 text-xs">
